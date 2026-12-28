@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EV Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--card:#dce8fd;--line:#b3c7ee;--red:#e3350d;--yellow:#ffcb05;--blue:#3b5bdb}
+body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;color:#14203a;font-variant-numeric:tabular-nums;min-height:100vh;
+background:radial-gradient(900px 560px at 0% 0%,rgba(227,53,13,.22),transparent 62%),radial-gradient(820px 560px at 100% 6%,rgba(255,203,5,.34),transparent 62%),radial-gradient(1000px 680px at 72% 100%,rgba(59,91,219,.24),transparent 62%),radial-gradient(760px 520px at 0% 88%,rgba(255,203,5,.20),transparent 62%),#fffdf8}
+.stripe{height:5px;background:linear-gradient(90deg,var(--red) 0 34%,var(--yellow) 34% 67%,var(--blue) 67%)}
+.ball{width:46px;height:46px;flex:none;filter:drop-shadow(0 3px 8px rgba(160,90,200,.4))}
+.layout{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:1.75rem;align-items:start}
+.side{position:sticky;top:1rem;display:grid;gap:1rem}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.side{position:static}#nav{display:flex;flex-wrap:wrap;gap:.4rem}#nav a{padding:.45rem .85rem;background:#eef3fd}}
+.panel{background:rgba(255,255,255,.85);border:1px solid #d5def3;border-radius:1rem;box-shadow:0 8px 24px rgba(20,32,58,.12);padding:1rem}
+.brand{display:flex;align-items:center;gap:.75rem;font-weight:800;font-size:1.35rem;color:#0e1a3a;text-decoration:none;margin-bottom:.9rem}
+#nav a{display:block;padding:.55rem .85rem;border-radius:.7rem;font-weight:700;color:#33415f;text-decoration:none}
+#nav a:hover{background:#e8eefc;color:#0e1a3a}
+#nav a.active{background:var(--red);color:#fff;box-shadow:0 4px 12px rgba(227,53,13,.3)}
+#nav a:focus-visible,summary:focus-visible,.reset:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.flab{display:block;font-weight:800;color:#0e1a3a;margin-bottom:.35rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{display:inline-block;padding:.3rem .7rem;border-radius:9999px;border:1px solid #cfd8ee;font-size:.8rem;font-weight:700;color:#33415f;background:#fff}
+.chip input:checked+span{background:var(--yellow);border-color:#d6a300;color:#1b1b1b}
+.chip input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.panel select,.panel input[type=search]{width:100%;background:#fff;border:1px solid #cfd8ee;border-radius:.6rem;padding:.45rem .7rem;font-size:.9rem;color:#14203a;font-family:inherit}
+.panel select:focus,.panel input[type=search]:focus{outline:2px solid var(--blue);outline-offset:1px}
+input[type=checkbox]{accent-color:var(--red)}
+.reset{font-weight:700;color:#b42a08;text-decoration:underline;font-size:.85rem;background:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;box-shadow:0 10px 28px rgba(20,32,58,.20)}
+a.tile{display:block;padding:1.4rem;color:inherit;text-decoration:none;transition:border-color .15s}
+a.tile:hover{border-color:var(--red)}
+a.tile:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.thead-row{background:#c5d6f6;border-bottom:2px solid var(--red);color:#1b2b55}
+.rank{display:inline-flex;align-items:center;justify-content:center;width:1.9rem;height:1.9rem;border-radius:9999px;font-weight:800;font-size:.8rem;background:#bcd0f3;color:#2a3c66}
+.rank.top{background:var(--yellow);color:#1b1b1b}
+.best{background:rgba(255,203,5,.5);color:#5f4300;border:1px solid rgba(214,163,0,.7);border-radius:.5rem;font-weight:800;padding:.2rem .55rem;display:inline-block}
+.pill{display:inline-block;padding:.12rem .6rem;border-radius:9999px;font-size:.72rem;font-weight:700;border:1px solid}
+.t-booster_box{background:rgba(59,91,219,.16);color:#2a45b8;border-color:rgba(59,91,219,.45)}
+.t-etb{background:rgba(255,203,5,.35);color:#7a5600;border-color:rgba(214,163,0,.6)}
+.t-pokemon_center_etb{background:rgba(227,53,13,.14);color:#b42a08;border-color:rgba(227,53,13,.45)}
+.t-tin{background:rgba(100,116,139,.16);color:#3d4b63;border-color:rgba(100,116,139,.4)}
+.t-mini_tin{background:rgba(13,148,136,.14);color:#0b6b62;border-color:rgba(13,148,136,.4)}
+.t-booster_bundle{background:rgba(22,163,74,.14);color:#166534;border-color:rgba(22,163,74,.4)}
+.key-x{position:absolute;top:.55rem;right:.7rem;width:2rem;height:2rem;border-radius:9999px;color:#4a5a80;font-size:1.5rem;line-height:1;border:1px solid transparent}
+.key-x:hover{color:#0e1a3a;background:#c5d6f6;border-color:var(--line)}
+.key-x:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.card .text-white{color:#0e1a3a}.card .text-slate-200{color:#14203a}.card .text-slate-300{color:#243557}.card .text-slate-400{color:#47577d}.card .text-slate-500{color:#5a6a8f}.card .text-slate-600{color:#7383a8}
+.card .text-emerald-500{color:#047857;font-weight:700}.card .text-amber-400{color:#b45309}.card .text-yellow-300{color:#7a5600}.card .text-sky-300{color:#1d4ed8}
+.card .bg-yellow-400\/10{background:rgba(255,203,5,.42)}.card .border-yellow-500\/40{border-color:rgba(214,163,0,.7)}
+.card .bg-sky-400\/10{background:rgba(59,91,219,.14)}.card .border-sky-500\/30{border-color:rgba(59,91,219,.4)}
+.card .bg-slate-950{background:#c5d6f6}.card .bg-slate-900\/50{background:rgba(255,255,255,.45)}
+.card .hover\:bg-slate-800\/40:hover{background:rgba(255,255,255,.75)}.card a.hover\:text-yellow-300:hover{color:#c2410c}
+.card .decoration-slate-700{text-decoration-color:#8fa3cf}.card tbody>tr{border-color:#bccdf0!important}
+h1,h2,.brand,#nav a,.flab,summary,.rank,.chip span,.key-x{font-family:'Fredoka','DM Sans',system-ui,sans-serif}
+.tab-btn{padding:.45rem .95rem;border-radius:9999px;font-weight:700;font-size:.85rem;border:1px solid #cfd8ee;background:#fff;color:#33415f;cursor:pointer;font-family:'Fredoka','DM Sans',system-ui,sans-serif}
+.tab-btn:hover{background:#e8eefc;color:#0e1a3a}
+.tab-btn.active{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 12px rgba(227,53,13,.25)}
+.tab-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<div class="layout max-w-7xl mx-auto px-4 py-6">
+
+<aside class="side">
+<div class="panel">
+<a class="brand" href="#/home"><svg class="ball" viewBox="0 0 100 100" aria-hidden="true">
+<path d="M6 50a44 44 0 0 1 88 0z" fill="#e9a8ff"/><path d="M6 50a44 44 0 0 0 88 0z" fill="#fff"/>
+<path d="M50 35C37 27 38 14 46 14c3 0 4 3 4 3s1-3 4-3c8 0 9 13-4 21z" fill="rgba(255,255,255,.4)" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M50 20v9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="6" y="44.5" width="88" height="11" fill="#10131c"/>
+<circle cx="50" cy="50" r="44" fill="none" stroke="#10131c" stroke-width="9"/>
+<circle cx="50" cy="50" r="13" fill="#fff" stroke="#10131c" stroke-width="7"/>
+</svg><span>EV Tracker</span></a>
+<nav id="nav" aria-label="Sections">
+<a href="#/home" data-r="home">Welcome</a>
+<a href="#/jev" data-r="jev">JEV Leaderboard</a>
+<a href="#/ev" data-r="ev">EV Value by Packaging</a>
+<a href="#/cpp" data-r="cpp">Cost per Pack</a>
+<a href="#/db" data-r="db">Price Database</a>
+</nav>
+</div>
+
+<details id="filter-box" open class="panel hidden">
+<summary class="font-extrabold text-slate-900 cursor-pointer">Filters</summary>
+<div class="mt-4 grid gap-4 text-sm text-slate-700">
+<div data-for="jev ev cpp db"><label class="flab" for="f-q">Search</label><input id="f-q" type="search" placeholder="Set or product name"></div>
+<div data-for="jev ev cpp db"><div class="flab">Price</div><div class="chips">
+<label class="chip"><input type="radio" name="cap" value="0" checked><span>Any</span></label>
+<label class="chip"><input type="radio" name="cap" value="100"><span>Under $100</span></label>
+<label class="chip"><input type="radio" name="cap" value="500"><span>Under $500</span></label>
+<label class="chip"><input type="radio" name="cap" value="2000"><span>Under $2,000</span></label>
+</div></div>
+<div data-for="jev ev cpp"><div class="flab">Formats</div><div class="chips">
+<label class="chip"><input id="fmt-tin" type="checkbox" checked><span>Mini tin</span></label>
+<label class="chip"><input id="fmt-bundle" type="checkbox" checked><span>Bundle</span></label>
+<label class="chip"><input id="fmt-etb" type="checkbox" checked><span>ETB</span></label>
+<label class="chip"><input id="fmt-box" type="checkbox" checked><span>Booster box</span></label>
+</div></div>
+<div data-for="jev ev cpp db"><label class="flab" for="f-era">Era</label><select id="f-era"><option value="">All eras</option></select></div>
+<div data-for="db"><label class="flab" for="f-type">Product type</label><select id="f-type"><option value="">All types</option></select></div>
+<div data-for="db"><label class="flab" for="f-sort">Sort by</label><select id="f-sort"><option value="price_desc">Price: high to low</option><option value="price_asc">Price: low to high</option><option value="new">Newest release</option><option value="name">Name A–Z</option></select></div>
+<div data-for="jev ev cpp"><label class="flex items-start gap-2 cursor-pointer"><input id="show-all" type="checkbox" checked class="mt-1"><span>Also list sets without a score or price<br><span class="text-xs text-slate-500">Every set ever released, newest first</span></span></label></div>
+<div data-for="jev ev cpp"><label class="flex items-start gap-2 cursor-pointer"><input id="only-tcg" type="checkbox" checked class="mt-1"><span>Only verified prices<br><span class="text-xs text-slate-500">Hides placeholder estimates</span></span></label></div>
+<div><button type="button" class="reset" onclick="resetFilters()">Clear filters</button></div>
+</div>
+</details>
+</aside>
+
+<main>
+<section id="tab-home">
+<h1 class="text-4xl font-extrabold text-slate-900 leading-tight">Welcome to EV Tracker</h1>
+<p class="mt-3 text-lg text-slate-700 max-w-2xl">See which sealed Pokémon TCG products give you the most for your money, using current TCGplayer market prices.</p>
+<div class="grid md:grid-cols-2 gap-4 mt-8">
+<a class="card tile" href="#/jev"><h2 class="font-extrabold text-xl text-slate-200">JEV Leaderboard</h2><p class="mt-2 text-slate-400">Which sets give you the best shot at a big pull for what you pay.</p><span class="mt-4 inline-block font-bold text-red-600 underline decoration-red-300">Open the leaderboard</span></a>
+<a class="card tile" href="#/ev"><h2 class="font-extrabold text-xl text-slate-200">EV Value by Packaging</h2><p class="mt-2 text-slate-400">Which format, tin, ETB or booster box, gives the most back per dollar.</p><span class="mt-4 inline-block font-bold text-red-600 underline decoration-red-300">Compare formats</span></a>
+<a class="card tile" href="#/cpp"><h2 class="font-extrabold text-xl text-slate-200">Cost per Pack</h2><p class="mt-2 text-slate-400">What every set costs per pack in each sealed format. Covers every set with a price.</p><span class="mt-4 inline-block font-bold text-red-600 underline decoration-red-300">See the cheapest packs</span></a>
+<a class="card tile" href="#/db"><h2 class="font-extrabold text-xl text-slate-200">Price Database</h2><p class="mt-2 text-slate-400">Every tracked sealed product with its current TCGplayer price.</p><span class="mt-4 inline-block font-bold text-red-600 underline decoration-red-300">Browse prices</span></a>
+</div>
+<p id="coverage" class="mt-6 text-sm text-slate-600"></p>
+<details class="panel mt-8 max-w-3xl" id="scoring-box"><summary class="font-extrabold text-slate-900 cursor-pointer">Automatic scoring</summary>
+<div class="mt-3 grid gap-3 text-sm text-slate-700">
+<p>Scores the sets from XY up using TCGplayer card prices and PullRates.com pull rates. It runs in your browser and takes a few minutes. Some browsers block this kind of request, so it may not work; if it doesn’t, nothing changes.</p>
+<div class="flex gap-2 flex-wrap items-center"><button id="score-btn" type="button" class="tab-btn active">Score XY-and-newer sets</button><button id="copy-btn" type="button" class="tab-btn hidden">Copy scores</button></div>
+<p id="score-status" class="text-slate-600"></p>
+<textarea id="score-json" class="hidden w-full h-28 text-xs font-mono p-2 rounded-lg border border-slate-300 bg-white" readonly aria-label="Scores to paste into index.html"></textarea>
+</div></details>
+</section>
+
+<section id="tab-jev" class="hidden">
+<h1 class="text-3xl font-extrabold text-slate-900">JEV Leaderboard</h1>
+<p class="mt-1 text-slate-700">Sets ranked by jackpot value for their best sealed format.</p>
+<p id="count-jev" class="text-sm text-slate-600 mt-1"></p>
+<p id="avg-jev" class="text-sm font-semibold text-slate-800 mb-4"></p>
+<div id="key-jev" class="mb-4"><div id="keycard-jev" class="card p-5 relative"><button class="key-x" onclick="setKey('jev',false)" aria-label="Close key" title="Close key">×</button><h2 class="font-extrabold text-white mb-3 pr-10">What each column means</h2><dl class="grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm"><div><dt class="font-bold text-white">Rank</dt><dd class="text-slate-400">Where the set places once every set is sorted from best to worst.</dd></div><div><dt class="font-bold text-white">Expansion set</dt><dd class="text-slate-400">The Pokémon TCG set the product belongs to.</dd></div><div><dt class="font-bold text-white">Best packaging form</dt><dd class="text-slate-400">The type of sealed product (booster box, ETB or mini tin) that gives that set its best result at current prices.</dd></div><div><dt class="font-bold text-white">Sealed entry cost</dt><dd class="text-slate-400">What that product costs to buy right now, using TCGplayer’s market price.</dd></div><div><dt class="font-bold text-white">Avg top 3 chase value</dt><dd class="text-slate-400">The typical price of the set’s three most valuable cards, the “chase” cards people open packs hoping to pull. These are card prices verified by the site owner. Where the line under the number says “top card only”, it is just the single most valuable card.</dd></div><div><dt class="font-bold text-white">Combined hit rate %</dt><dd class="text-slate-400">The set’s hit rate combined with the chance of pulling its chase cards. Under the number: the two figures behind it.</dd></div><div><dt class="font-bold text-white">Jackpot EV coefficient</dt><dd class="text-slate-400">The set’s score for jackpot potential compared with what you pay. Higher means more chance of a big pull for your money.</dd></div><div><dt class="font-bold text-white">TCGplayer / est.</dt><dd class="text-slate-400">Green “TCGplayer” means the price is a real TCGplayer market price on the date shown. “est.” means it’s our placeholder.</dd></div><div><dt class="font-bold text-white">Not scored yet</dt><dd class="text-slate-400">We have a price for this set, but not reliable chase-card prices and pull rates, which the price database doesn’t contain. Its cost per pack is on the Cost per Pack page.</dd></div><div><dt class="font-bold text-white">Price sources</dt><dd class="text-slate-400">“TCGplayer” is TCGplayer’s market price. “PriceCharting” is PriceCharting’s price, used when TCGplayer has none. “Verified by TCGplayer + PriceCharting” means we averaged the two.</dd></div></dl></div><button id="keyshow-jev" class="hidden text-sm text-slate-600 hover:text-red-600 underline decoration-slate-400" onclick="setKey('jev',true)">Show column key</button></div>
+<div class="overflow-x-auto card">
+<table class="w-full text-left border-collapse">
+<thead><tr class="thead-row font-bold text-xs">
+<th class="px-4 py-3.5">Rank</th><th class="px-4 py-3.5">Expansion Set</th><th class="px-4 py-3.5">Best Packaging Form</th><th class="px-4 py-3.5 text-right">Sealed Entry Cost</th><th class="px-4 py-3.5 text-right">Avg Top 3 Chase Value</th><th class="px-4 py-3.5 text-right">Combined Hit Rate %</th><th class="px-4 py-3.5 text-right">Jackpot EV Coefficient</th>
+</tr></thead>
+<tbody id="leaderboard-body" class="divide-y divide-slate-800 text-sm"></tbody>
+</table>
+</div>
+</section>
+
+<section id="tab-ev" class="hidden">
+<h1 class="text-3xl font-extrabold text-slate-900">EV Value by Packaging</h1>
+<p class="mt-1 text-slate-700">Sets ranked by overall value per dollar. The best format for each set is highlighted.</p>
+<p id="count-ev" class="text-sm text-slate-600 mt-1"></p>
+<p id="avg-ev" class="text-sm font-semibold text-slate-800 mb-4"></p>
+<div id="key-ev" class="mb-4"><div id="keycard-ev" class="card p-5 relative"><button class="key-x" onclick="setKey('ev',false)" aria-label="Close key" title="Close key">×</button><h2 class="font-extrabold text-white mb-3 pr-10">What each column means</h2><dl class="grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm"><div><dt class="font-bold text-white">Rank</dt><dd class="text-slate-400">Where the set places once every set is sorted from best to worst.</dd></div><div><dt class="font-bold text-white">EV / pack</dt><dd class="text-slate-400">Expected value: the average amount of card value we estimate you get from opening one pack of the set.</dd></div><div><dt class="font-bold text-white">Avg cost / pack</dt><dd class="text-slate-400">What a single pack typically costs you once it’s bought as a mini tin, ETB or booster box.</dd></div><div><dt class="font-bold text-white">Set score</dt><dd class="text-slate-400">The set’s overall value for money. Higher means the cards inside tend to be worth more compared with what the packs cost.</dd></div><div><dt class="font-bold text-white">Format columns</dt><dd class="text-slate-400">How much card value you get back for every $100 you spend on that product. Higher is better, and the highlighted one is that set’s best format.</dd></div><div><dt class="font-bold text-white">Price under each number</dt><dd class="text-slate-400">The product’s price and where it comes from: “TCGplayer” with a date for real market prices, or “est.” for a placeholder.</dd></div><div><dt class="font-bold text-white">—</dt><dd class="text-slate-400">That format has no verified price (or doesn’t exist) for that set.</dd></div><div><dt class="font-bold text-white">Not scored yet</dt><dd class="text-slate-400">We have a price for this set, but not reliable chase-card prices and pull rates, which the price database doesn’t contain. Its cost per pack is on the Cost per Pack page.</dd></div><div><dt class="font-bold text-white">Price sources</dt><dd class="text-slate-400">“TCGplayer” is TCGplayer’s market price. “PriceCharting” is PriceCharting’s price, used when TCGplayer has none. “Verified by TCGplayer + PriceCharting” means we averaged the two.</dd></div><div><dt class="font-bold text-white">Automatic scores</dt><dd class="text-slate-400">For sets scored automatically, EV counts the value of the hit cards only (not commons), so it can read slightly low.</dd></div></dl></div><button id="keyshow-ev" class="hidden text-sm text-slate-600 hover:text-red-600 underline decoration-slate-400" onclick="setKey('ev',true)">Show column key</button></div>
+<div class="overflow-x-auto card">
+<table class="w-full text-left border-collapse">
+<thead><tr class="thead-row font-bold text-xs">
+<th class="px-4 py-3.5">Rank</th><th class="px-4 py-3.5">Expansion Set</th><th class="px-4 py-3.5 text-right">EV / Pack</th><th class="px-4 py-3.5 text-right">Avg Cost / Pack</th><th class="px-4 py-3.5 text-right">Set Score</th>
+<th class="px-4 py-3.5 text-right">Mini Tin<br><span class="text-slate-500 normal-case">(2 packs)</span></th><th class="px-4 py-3.5 text-right">Booster Bundle<br><span class="text-slate-500 normal-case">(6 packs)</span></th><th class="px-4 py-3.5 text-right">ETB<br><span class="text-slate-500 normal-case">(9–10 packs)</span></th><th class="px-4 py-3.5 text-right">Booster Box<br><span class="text-slate-500 normal-case">(36 packs)</span></th>
+</tr></thead>
+<tbody id="ev-body" class="divide-y divide-slate-800 text-sm"></tbody>
+</table>
+</div>
+</section>
+
+<section id="tab-cpp" class="hidden">
+<h1 class="text-3xl font-extrabold text-slate-900">Cost per Pack</h1>
+<p class="mt-1 text-slate-700">Every set with a price, ranked from cheapest to most expensive per pack.</p>
+<p id="count-cpp" class="text-sm text-slate-600 mt-1 mb-4"></p>
+<div id="key-cpp" class="mb-4"><div id="keycard-cpp" class="card p-5 relative"><button class="key-x" onclick="setKey('cpp',false)" aria-label="Close key" title="Close key">×</button><h2 class="font-extrabold text-white mb-3 pr-10">What each column means</h2><dl class="grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+<div><dt class="font-bold text-white">Cheapest way in</dt><dd class="text-slate-400">The sealed format that costs the least for each pack inside it.</dd></div>
+<div><dt class="font-bold text-white">Per pack</dt><dd class="text-slate-400">What each booster pack costs you in that format, at TCGplayer’s market price. Lower means cheaper to open.</dd></div>
+<div><dt class="font-bold text-white">Format columns</dt><dd class="text-slate-400">The per-pack cost in each format. Highlighted is the cheapest. ETBs and tins also include extras like sleeves, so their per-pack cost is only a guide (we count 9 packs per ETB and 2 per mini tin).</dd></div>
+<div><dt class="font-bold text-white">Why it matters</dt><dd class="text-slate-400">Cost per pack only tells you what packs cost, not what’s inside them. For that, see the JEV and EV pages.</dd></div>
+<div><dt class="font-bold text-white">Price sources</dt><dd class="text-slate-400">“TCGplayer” is TCGplayer’s market price. “PriceCharting” is PriceCharting’s price, used when TCGplayer has none. “Verified by TCGplayer + PriceCharting” means we averaged the two.</dd></div></dl></div><button id="keyshow-cpp" class="hidden text-sm text-slate-600 hover:text-red-600 underline decoration-slate-400" onclick="setKey('cpp',true)">Show column key</button></div>
+<div class="overflow-x-auto card"><table class="w-full text-left border-collapse"><thead><tr class="thead-row font-bold text-xs">
+<th class="px-4 py-3.5">Rank</th><th class="px-4 py-3.5">Expansion set</th><th class="px-4 py-3.5">Era</th><th class="px-4 py-3.5">Cheapest way in</th><th class="px-4 py-3.5 text-right">Per pack</th>
+<th class="px-4 py-3.5 text-right">Mini tin</th><th class="px-4 py-3.5 text-right">Bundle</th><th class="px-4 py-3.5 text-right">ETB</th><th class="px-4 py-3.5 text-right">Booster box</th>
+</tr></thead><tbody id="cpp-body" class="divide-y divide-slate-800 text-sm"></tbody></table></div>
+</section>
+
+<section id="tab-db" class="hidden">
+<h1 class="text-3xl font-extrabold text-slate-900">Price Database</h1>
+<p class="mt-1 text-slate-700">Every tracked sealed product with its current price. TCGplayer products link to their TCGplayer page; Pokémon Center ETBs and mini tins come from PriceCharting.</p>
+<p id="count-db" class="text-sm text-slate-600 mt-1 mb-4"></p>
+<div id="key-db" class="mb-4"><div id="keycard-db" class="card p-5 relative"><button class="key-x" onclick="setKey('db',false)" aria-label="Close key" title="Close key">×</button><h2 class="font-extrabold text-white mb-3 pr-10">What each column means</h2><dl class="grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm"><div><dt class="font-bold text-white">Product</dt><dd class="text-slate-400">The exact name of the sealed product.</dd></div><div><dt class="font-bold text-white">Type</dt><dd class="text-slate-400">Booster box, Elite Trainer Box (ETB), Pokémon Center ETB, tin or mini tin.</dd></div><div><dt class="font-bold text-white">Expansion and era</dt><dd class="text-slate-400">The set it comes from and the larger Pokémon TCG era that set belongs to.</dd></div><div><dt class="font-bold text-white">Released</dt><dd class="text-slate-400">The date the product came out.</dd></div><div><dt class="font-bold text-white">Packs</dt><dd class="text-slate-400">How many booster packs are inside, when that’s known.</dd></div><div><dt class="font-bold text-white">Market price</dt><dd class="text-slate-400">TCGplayer’s market price: what the product has recently been selling for on TCGplayer. Click it to open the product page.</dd></div><div><dt class="font-bold text-white">Per pack</dt><dd class="text-slate-400">What each booster pack in the product costs you at the market price.</dd></div><div><dt class="font-bold text-white">Needs review</dt><dd class="text-slate-400">The price couldn’t be confirmed, so none is shown.</dd></div><div><dt class="font-bold text-white">Price sources</dt><dd class="text-slate-400">“TCGplayer” is TCGplayer’s market price. “PriceCharting” is PriceCharting’s price, used when TCGplayer has none. “Verified by TCGplayer + PriceCharting” means we averaged the two.</dd></div></dl></div><button id="keyshow-db" class="hidden text-sm text-slate-600 hover:text-red-600 underline decoration-slate-400" onclick="setKey('db',true)">Show column key</button></div>
+<div class="overflow-x-auto card">
+<table class="w-full text-left border-collapse">
+<thead><tr class="thead-row font-bold text-xs">
+<th class="px-4 py-3.5">Product</th><th class="px-4 py-3.5">Type</th><th class="px-4 py-3.5">Expansion</th><th class="px-4 py-3.5">Era</th><th class="px-4 py-3.5">Released</th><th class="px-4 py-3.5 text-right">Packs</th><th class="px-4 py-3.5 text-right">Market Price</th><th class="px-4 py-3.5 text-right">Per Pack</th>
+</tr></thead>
+<tbody id="db-body" class="divide-y divide-slate-800 text-sm"></tbody>
+</table>
+</div>
+</section>
+
+<p class="mt-6 text-xs text-slate-600 leading-relaxed">
+Prices tagged <span class="text-emerald-700 font-bold">TCGplayer</span> are TCGplayer Market Prices (the price TCGplayer calculates from recent completed sales) as published in the Pallet.Club Sealed Product Index, which sources them from TCGplayer via TCGCSV. If the live feed cannot load in your browser, the page shows a saved copy that has booster boxes and ETBs only. Where TCGplayer has no price we use PriceCharting (its price lists for booster boxes, ETBs and mini tins), and where both exist we show the average, marked “Verified by TCGplayer + PriceCharting”. Chase card values are card prices verified by the site owner (the average of the top 3 chase cards, or the top card where marked). Tagged <span class="text-slate-700 font-bold">est.</span> are unchecked placeholders, shown only when the box at the top is unticked.
+Chase values, hit rates and EV per pack are estimates. Not financial advice.<br>EV Tracker is an unofficial fan project. It is not affiliated with or endorsed by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon and related names are trademarks of their respective owners.
+</p>
+</main>
+</div>
+
+<script>
+/* Estimates only (chase values, hit rates, EV/pack, placeholder prices). Verified prices come from the live feed or the saved snapshot. */
+const SETS = [{"name":"Delta Reign","chase":168.9,"ev":null,"src":"sourced","formats":{},"chaseSrc":"TCGplayer card prices (top 3 average, Dec 28)","ph":36.0,"phSrc":"est. (neighbouring sets)","pc":0.48,"pcNote":"top 3 (PullRates.com est.)"},{"name":"Prismatic Evolutions","ev":7.0,"chase":613.48,"formats":{"tin":{"price":16.0,"packs":2},"bundle":{"price":28.5,"packs":6},"etb":{"price":125.66,"packs":9}},"chaseSrc":"Verified card prices (top 3 average)","ph":28.4,"phSrc":"measured","pc":0.13,"pcNote":"top 2"},{"name":"Pitch Black","ev":5.2,"chase":141.59,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":39.97,"packs":6},"etb":{"price":70.0,"packs":9},"box":{"price":192.08,"packs":36}},"chaseSrc":"Verified card prices (top card only)","ph":36.4,"phSrc":"measured","pc":0.36,"pcNote":"top 1"},{"name":"Brilliant Stars","ev":4.0,"chase":129.94,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":27.0,"packs":6},"etb":{"price":55.0,"packs":9},"box":{"price":145.0,"packs":36}},"chaseSrc":"Verified card prices (top 3 average)","ph":25.1,"phSrc":"est.","pc":0.95,"pcNote":"owner figure"},{"name":"Scarlet & Violet 151","ev":4.8,"chase":163.25,"formats":{"tin":{"price":12.0,"packs":2},"bundle":{"price":29.99,"packs":6},"etb":{"price":60.0,"packs":9}},"chaseSrc":"Verified card prices (top 3 average)","ph":29.5,"phSrc":"measured","pc":0.75,"pcNote":"owner figure"},{"name":"Destined Rivals","ev":7.5,"chase":209.04,"formats":{"tin":{"price":14.0,"packs":2},"bundle":{"price":40.0,"packs":6},"etb":{"price":75.0,"packs":9},"box":{"price":471.14,"packs":36}},"chaseSrc":"Verified card prices (top 3 average)","ph":32.4,"phSrc":"measured","pc":0.44,"pcNote":"top 3"},{"name":"Crown Zenith","ev":3.8,"chase":286.22,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":24.99,"packs":6},"etb":{"price":55.0,"packs":10}},"chaseSrc":"Verified card prices (top card only)","ph":33.2,"phSrc":"est.","pc":0.74,"pcNote":"Gallery estimate"},{"name":"Ascended Heroes","ev":5.0,"chase":589.88,"formats":{"tin":{"price":12.0,"packs":2},"bundle":{"price":34.99,"packs":6},"etb":{"price":174.84,"packs":9}},"chaseSrc":"Verified card prices (top 3 average)","ph":33.8,"phSrc":"measured","pc":0.1,"pcNote":"top 1"},{"name":"Surging Sparks","ev":3.6,"chase":175.89,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":26.94,"packs":6},"etb":{"price":55.0,"packs":9},"box":{"price":115.0,"packs":36}},"chaseSrc":"Verified card prices (top 3 average)","ph":33.2,"phSrc":"measured","pc":0.15,"pcNote":"top 1"},{"name":"Hidden Fates","ev":6.5,"chase":55.08,"formats":{"tin":{"price":12.99,"packs":2},"etb":{"price":160.0,"packs":10}},"chaseSrc":"Verified card prices (top 3 average)","ph":35.5,"phSrc":"est."},{"name":"Twilight Masquerade","ev":3.3,"chase":155.09,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":26.94,"packs":6},"etb":{"price":55.0,"packs":9},"box":{"price":110.0,"packs":36}},"chaseSrc":"Verified card prices (top 3 average)","ph":33.3,"phSrc":"measured","pc":0.15,"pcNote":"top 1"},{"name":"Paldea Evolved","ev":2.9,"chase":155.16,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":26.94,"packs":6},"etb":{"price":55.0,"packs":9},"box":{"price":105.0,"packs":36}},"chaseSrc":"Verified card prices (top 3 average)","ph":29.3,"phSrc":"measured","pc":2.38,"pcNote":"top 1"},{"name":"Phantasmal Flames","ev":3.1,"chase":266.56,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":27.0,"packs":6},"etb":{"price":55.0,"packs":9},"box":{"price":150.0,"packs":36}},"chaseSrc":"Verified card prices (top 3 average)","ph":36.0,"phSrc":"measured","pc":1.16,"pcNote":"top 3"},{"name":"Team Up","ev":20.0,"chase":4499.66,"formats":{"etb":{"price":250.0,"packs":9},"box":{"price":1200.0,"packs":36}},"chaseSrc":"Verified card prices (top card only)","ph":12.3,"phSrc":"est.","pc":0.43,"pcNote":"top 1"},{"name":"Stellar Crown","ev":2.8,"chase":84.84,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":26.94,"packs":6},"etb":{"price":55.0,"packs":9},"box":{"price":102.0,"packs":36}},"chaseSrc":"Verified card prices (top 3 average)","ph":33.3,"phSrc":"measured","pc":0.41,"pcNote":"top 1"},{"name":"Cosmic Eclipse","ev":14.0,"chase":496.86,"formats":{"etb":{"price":180.0,"packs":9},"box":{"price":750.0,"packs":36}},"chaseSrc":"Verified card prices (top 3 average)","ph":12.3,"phSrc":"est.","pc":0.21,"pcNote":"estimated"},{"name":"Lost Origin","ev":5.5,"chase":349.67,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":26.94,"packs":6},"etb":{"price":70.0,"packs":9},"box":{"price":190.0,"packs":36}},"chaseSrc":"Verified card prices (top 3 average)","ph":27.3,"phSrc":"est.","pc":0.71,"pcNote":"top 2"},{"name":"Black Bolt","ev":2.4,"chase":485.17,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":26.94,"packs":6},"etb":{"price":55.0,"packs":9}},"chaseSrc":"Verified card prices (top 3 average)","ph":38.7,"phSrc":"measured","pc":0.28,"pcNote":"top 1"},{"name":"Unbroken Bonds","ev":12.0,"chase":708.55,"formats":{"etb":{"price":200.0,"packs":9},"box":{"price":580.0,"packs":36}},"chaseSrc":"Verified card prices (top card only)","ph":12.3,"phSrc":"est.","pc":1.2,"pcNote":"estimated"},{"name":"White Flare","ev":2.4,"chase":387.99,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":26.94,"packs":6},"etb":{"price":55.0,"packs":9}},"chaseSrc":"Verified card prices (top 3 average)","ph":38.7,"phSrc":"measured","pc":0.83,"pcNote":"top 3"},{"name":"Chaos Rising","ev":3.0,"chase":113.77,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":27.0,"packs":6},"etb":{"price":55.0,"packs":9},"box":{"price":135.0,"packs":36}},"chaseSrc":"Verified card prices (top card only)","ph":35.6,"phSrc":"measured","pc":1.07,"pcNote":"top 3"},{"name":"Team Rocket Returns","ev":300.0,"chase":1499.99,"formats":{"box":{"price":18000.0,"packs":36}},"chaseSrc":"Verified card prices (top card only)","ph":8.8,"phSrc":"calculated"},{"name":"Skyridge","ev":900.0,"chase":2999.99,"formats":{"box":{"price":55000.0,"packs":36}},"chaseSrc":"Verified card prices (top card only)","ph":33.6,"phSrc":"calculated"},{"name":"Evolving Skies","ev":17.0,"chase":1309.01,"formats":{"tin":{"price":25.0,"packs":2},"bundle":{"price":55.0,"packs":6},"etb":{"price":150.0,"packs":9},"box":{"price":725.0,"packs":36}},"chaseSrc":"Verified card prices (top 3 average)","ph":20.5,"phSrc":"measured","pc":0.15,"pcNote":"top 2"},{"name":"Shrouded Fable","ev":2.0,"chase":58.98,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":18.0,"packs":6}},"chaseSrc":"Verified card prices (top 3 average)","ph":34.2,"phSrc":"est."},{"name":"Perfect Order","ev":2.5,"chase":87.18,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":27.0,"packs":6},"etb":{"price":55.0,"packs":9},"box":{"price":130.0,"packs":36}},"chaseSrc":"Verified card prices (top card only)","ph":36.6,"phSrc":"measured","pc":1.07,"pcNote":"top 3"},{"name":"Journey Together","ev":2.4,"chase":51.44,"formats":{"tin":{"price":10.0,"packs":2},"bundle":{"price":27.0,"packs":6},"etb":{"price":55.0,"packs":9},"box":{"price":120.0,"packs":36}},"chaseSrc":"Verified card prices (top 3 average)","ph":33.1,"phSrc":"measured","pc":0.83,"pcNote":"top 3"},{"name":"Phantom Forces","ev":9.0,"chase":1018.2,"formats":{"box":{"price":1400.0,"packs":36}},"chaseSrc":"Verified card prices (top card only)","ph":9.6,"phSrc":"est."},{"name":"Flashfire","ev":12.0,"chase":1501.23,"formats":{"etb":{"price":350.0,"packs":9},"box":{"price":3500.0,"packs":36}},"chaseSrc":"Verified card prices (top card only)","ph":9.6,"phSrc":"est."},{"name":"Mega Evolution","ev":5.6,"chase":230,"src":"sourced","formats":{},"chaseSrc":"Misprint article prices","ph":36.0,"phSrc":"est. (neighbouring sets)","pc":0.178,"pcNote":"sourced (PullRates.com)"},{"name":"30th Celebration","chase":199.67,"ev":null,"src":"sourced","formats":{},"chaseSrc":"TCGplayer, via TCGTalk and Kotaku","ph":36.0,"phSrc":"est. (neighbouring sets)","pc":1.166,"pcNote":"sourced (PullRates.com)"},{"name":"Paldean Fates","chase":536.92,"ev":null,"chaseSrc":"PriceCharting card prices (top 2 found)","formats":{},"ph":33.3,"phSrc":"est. (neighbouring sets)","pc":0.4301,"pcNote":"sourced (PullRates.com)"},{"name":"Fusion Strike","chase":850.0,"ev":null,"chaseSrc":"PriceCharting card prices (top 1 found)","formats":{},"ph":20.5,"phSrc":"est. (neighbouring sets)","pc":0.0525,"pcNote":"sourced (PullRates.com)"},{"name":"Silver Tempest","chase":176.63,"ev":null,"chaseSrc":"Verified card prices (top 3 average)","formats":{},"ph":38.1,"phSrc":"est.","pc":0.34,"pcNote":"top 1"},{"name":"Obsidian Flames","chase":89.41,"ev":null,"chaseSrc":"PriceCharting card prices (top 1 found)","formats":{},"ph":33.3,"phSrc":"est. (neighbouring sets)","pc":0.5208,"pcNote":"sourced (PullRates.com)"},{"name":"Shining Fates","chase":110.4,"ev":null,"chaseSrc":"Verified card prices (top card only)","formats":{},"ph":40.9,"phSrc":"est.","pc":0.1,"pcNote":"top 1; Shiny Vault estimate"},{"name":"Temporal Forces","chase":66.49,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":33.2,"phSrc":"measured","pc":3.17,"pcNote":"estimated"},{"name":"Paradox Rift","chase":65.97,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":29.6,"phSrc":"measured","pc":2.45,"pcNote":"estimated"},{"name":"Scarlet & Violet","chase":50.31,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":28.8,"phSrc":"measured","pc":0.47,"pcNote":"estimated"},{"name":"Pokémon GO","chase":49.04,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":24.2,"phSrc":"est.","pc":2.84,"pcNote":"owner figure"},{"name":"Astral Radiance","chase":115.81,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":29.7,"phSrc":"est.","pc":0.9,"pcNote":"owner figure"},{"name":"Celebrations","chase":23.7,"ev":null,"formats":{},"chaseSrc":"Verified card prices (main-set page only)"},{"name":"Chilling Reign","chase":252.58,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":20.5,"phSrc":"est.","pc":0.33,"pcNote":"owner figure"},{"name":"Battle Styles","chase":122.9,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":20.5,"phSrc":"est.","pc":1.03,"pcNote":"owner figure"},{"name":"Vivid Voltage","chase":78.13,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":12.5,"phSrc":"est.","pc":2.17,"pcNote":"owner figure"},{"name":"Champion's Path","chase":152.44,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":20.5,"phSrc":"est."},{"name":"Darkness Ablaze","chase":23.63,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":20.5,"phSrc":"est.","pc":1.13,"pcNote":"owner figure"},{"name":"Rebel Clash","chase":44.05,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":20.5,"phSrc":"est.","pc":1.25,"pcNote":"owner figure"},{"name":"Sword & Shield","chase":62.73,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":20.5,"phSrc":"est."},{"name":"Unified Minds","chase":430.81,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":12.3,"phSrc":"est.","pc":1.25,"pcNote":"estimated"},{"name":"Detective Pikachu","chase":13.96,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":11.1,"phSrc":"est."},{"name":"Lost Thunder","chase":370.07,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":12.3,"phSrc":"est."},{"name":"Dragon Majesty","chase":123.4,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":12.3,"phSrc":"est.","pc":5.4,"pcNote":"owner figure"},{"name":"Celestial Storm","chase":338.7,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":12.3,"phSrc":"est.","pc":1.24,"pcNote":"owner figure"},{"name":"Forbidden Light","chase":109.99,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":12.3,"phSrc":"est."},{"name":"Ultra Prism","chase":292.46,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":12.3,"phSrc":"est.","pc":0.32,"pcNote":"estimated"},{"name":"Crimson Invasion","chase":51.13,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":12.3,"phSrc":"est.","pc":0.57,"pcNote":"estimated"},{"name":"Shining Legends","chase":394.05,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":12.3,"phSrc":"est.","pc":1.64,"pcNote":"estimated"},{"name":"Burning Shadows","chase":840.75,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":12.3,"phSrc":"est.","pc":0.34,"pcNote":"estimated"},{"name":"Guardians Rising","chase":182.19,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":12.3,"phSrc":"est.","pc":0.31,"pcNote":"estimated"},{"name":"Sun & Moon","chase":129.82,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":12.3,"phSrc":"est.","pc":0.53,"pcNote":"estimated"},{"name":"Evolutions","chase":124.71,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":9.6,"phSrc":"est."},{"name":"Steam Siege","chase":108.97,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":9.6,"phSrc":"est."},{"name":"Fates Collide","chase":164.89,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":9.6,"phSrc":"est."},{"name":"Generations","chase":190.06,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":8.3,"phSrc":"est."},{"name":"BREAKpoint","chase":210.28,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":9.6,"phSrc":"est."},{"name":"BREAKthrough","chase":208.35,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":9.6,"phSrc":"est."},{"name":"Ancient Origins","chase":1172.0,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":9.6,"phSrc":"est."},{"name":"Roaring Skies","chase":326.03,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":9.6,"phSrc":"est."},{"name":"Double Crisis","chase":378.59,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)"},{"name":"Primal Clash","chase":363.35,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":9.6,"phSrc":"est."},{"name":"Furious Fists","chase":163.61,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":9.6,"phSrc":"est."},{"name":"XY","chase":174.86,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":8.3,"phSrc":"est."},{"name":"Legendary Treasures","chase":519.49,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":6.9,"phSrc":"est."},{"name":"Plasma Blast","chase":525.64,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":6.9,"phSrc":"est."},{"name":"Plasma Freeze","chase":1199.51,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":6.9,"phSrc":"est."},{"name":"Plasma Storm","chase":2717.32,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":6.9,"phSrc":"est."},{"name":"Boundaries Crossed","chase":650.48,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":6.9,"phSrc":"est."},{"name":"Dragon Vault","chase":71.63,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","pc":15.0,"pcNote":"top 3; special-set estimate"},{"name":"Dragons Exalted","chase":618.98,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":6.9,"phSrc":"est."},{"name":"Dark Explorers","chase":946.33,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":6.9,"phSrc":"est."},{"name":"Next Destinies","chase":443.65,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":6.9,"phSrc":"est."},{"name":"Noble Victories","chase":233.81,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":6.9,"phSrc":"est."},{"name":"Emerging Powers","chase":23.45,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":2.8,"phSrc":"est."},{"name":"Black & White","chase":177.08,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":4.1,"phSrc":"est."},{"name":"Call of Legends","chase":1013.27,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":5.6,"phSrc":"shiny legendary"},{"name":"HS—Triumphant","chase":431.42,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":21.0,"phSrc":"est."},{"name":"HS—Undaunted","chase":541.0,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":21.8,"phSrc":"est."},{"name":"HS—Unleashed","chase":310.34,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":21.8,"phSrc":"est."},{"name":"HeartGold & SoulSilver","chase":422.85,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":21.8,"phSrc":"est."},{"name":"Arceus","chase":698.88,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":5.6,"phSrc":"est."},{"name":"Supreme Victors","chase":450.72,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":5.6,"phSrc":"est."},{"name":"Rising Rivals","chase":999.99,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":5.6,"phSrc":"est."},{"name":"Platinum","chase":306.36,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":5.6,"phSrc":"est."},{"name":"Stormfront","chase":699.99,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":5.6,"phSrc":"est."},{"name":"Legends Awakened","chase":317.57,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":5.6,"phSrc":"est."},{"name":"Majestic Dawn","chase":537.5,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":5.6,"phSrc":"est."},{"name":"Great Encounters","chase":262.42,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":2.8,"phSrc":"est."},{"name":"Secret Wonders","chase":376.2,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":2.8,"phSrc":"est."},{"name":"Mysterious Treasures","chase":216.04,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":2.8,"phSrc":"est."},{"name":"Diamond & Pearl","chase":167.99,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":2.8,"phSrc":"est."},{"name":"Power Keepers","chase":1750.0,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":9.6,"phSrc":"calculated"},{"name":"Dragon Frontiers","chase":728.3,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":9.2,"phSrc":"calculated"},{"name":"Crystal Guardians","chase":939.5,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":9.0,"phSrc":"calculated"},{"name":"Holon Phantoms","chase":4199.67,"ev":null,"formats":{},"chaseSrc":"Verified card prices (provisional)","ph":4.0,"phSrc":"calculated"},{"name":"Legend Maker","chase":643.67,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":6.5,"phSrc":"calculated"},{"name":"Delta Species","chase":2339.99,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":3.7,"phSrc":"calculated"},{"name":"Unseen Forces","chase":2500.0,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)"},{"name":"Emerald","chase":799.99,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":8.3,"phSrc":"calculated"},{"name":"Deoxys","chase":999.0,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":8.3,"phSrc":"calculated"},{"name":"FireRed & LeafGreen","chase":1399.99,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":11.1,"phSrc":"calculated"},{"name":"Hidden Legends","chase":330.33,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":8.3,"phSrc":"calculated"},{"name":"Team Magma vs Team Aqua","chase":763.0,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":10.3,"phSrc":"calculated"},{"name":"Dragon","chase":595.55,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":20.0,"phSrc":"calculated"},{"name":"Sandstorm","chase":356.99,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":16.7,"phSrc":"calculated"},{"name":"Ruby & Sapphire","chase":746.79,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":12.5,"phSrc":"calculated"},{"name":"Legendary Collection","chase":899.99,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":33.3,"phSrc":"est."},{"name":"Aquapolis","chase":1252.62,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":33.2,"phSrc":"calculated"},{"name":"Expedition Base Set","chase":949.79,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":33.3,"phSrc":"est.","pc":2.345,"pcLo":1.56,"pcHi":3.13,"pcNote":"estimated (midpoint used)"},{"name":"Neo Destiny","chase":1300.0,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":33.3,"phSrc":"calculated"},{"name":"Neo Revelation","chase":793.16,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":33.6,"phSrc":"calculated"},{"name":"Neo Discovery","chase":443.77,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":33.3,"phSrc":"est.","pc":4.41,"pcLo":2.94,"pcHi":5.88,"pcNote":"estimated (midpoint used)"},{"name":"Neo Genesis","chase":825.0,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":33.3,"phSrc":"est.","pc":3.945,"pcLo":2.63,"pcHi":5.26,"pcNote":"estimated (midpoint used)"},{"name":"Gym Challenge","chase":684.15,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":33.3,"phSrc":"est.","pc":3.75,"pcLo":2.5,"pcHi":5.0,"pcNote":"estimated (midpoint used)"},{"name":"Gym Heroes","chase":409.49,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top 3 average)","ph":33.3,"phSrc":"est.","pc":3.945,"pcLo":2.63,"pcHi":5.26,"pcNote":"estimated (midpoint used)"},{"name":"Team Rocket","chase":373.18,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":33.3,"phSrc":"est.","pc":4.41,"pcLo":2.94,"pcHi":5.88,"pcNote":"estimated (midpoint used)"},{"name":"Base Set 2","chase":433.98,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":33.3,"phSrc":"est.","pc":3.75,"pcLo":2.5,"pcHi":5.0,"pcNote":"estimated (midpoint used)"},{"name":"Fossil","chase":218.48,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":33.3,"phSrc":"est.","pc":5.0,"pcLo":3.33,"pcHi":6.67,"pcNote":"estimated (midpoint used)"},{"name":"Jungle","chase":164.03,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":33.3,"phSrc":"est.","pc":4.69,"pcLo":3.13,"pcHi":6.25,"pcNote":"estimated (midpoint used)"},{"name":"Base Set","chase":954.65,"ev":null,"formats":{},"chaseSrc":"Verified card prices (top card only)","ph":33.3,"phSrc":"measured estimate","pc":4.69,"pcLo":3.13,"pcHi":6.25,"pcNote":"estimated (midpoint used)"}];
+/* Saved copy of the TCGplayer Market Price database (booster boxes and ETBs, top modern sets refreshed Dec 28, 2026; older snapshot entries from Oct 25, 2026). The page replaces it with the full live data when it can load it. */
+const SNAPSHOT = {"prices_as_of":"2026-12-28T17:00:00.000Z","products":[{"product_id":181698,"product_name":"Team Up Booster Box","expansion_name":"Team Up","era":"Sun & Moon","release_date":"2019-02-01","release_year":2019,"product_type":"booster_box","pack_count":36,"market_price_usd":11737.5,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/181698","needs_review":false,"review_reason":null},{"product_id":92168,"product_name":"Furious Fists Booster Box","expansion_name":"Furious Fists","era":"XY","release_date":"2014-08-13","release_year":2014,"product_type":"booster_box","pack_count":36,"market_price_usd":4717.5,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/92168","needs_review":false,"review_reason":null},{"product_id":91601,"product_name":"XY Booster Box","expansion_name":"XY Base Set","era":"XY","release_date":"2014-02-05","release_year":2014,"product_type":"booster_box","pack_count":36,"market_price_usd":4597.97,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/91601","needs_review":false,"review_reason":null},{"product_id":98026,"product_name":"XY Roaring Skies Booster Box","expansion_name":"Roaring Skies","era":"XY","release_date":"2015-05-06","release_year":2015,"product_type":"booster_box","pack_count":36,"market_price_usd":4362.23,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/98026","needs_review":false,"review_reason":null},{"product_id":199261,"product_name":"Cosmic Eclipse Booster Box","expansion_name":"Cosmic Eclipse","era":"Sun & Moon","release_date":"2019-11-01","release_year":2019,"product_type":"booster_box","pack_count":36,"market_price_usd":4216.67,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/199261","needs_review":false,"review_reason":null},{"product_id":97750,"product_name":"XY Primal Clash Booster Box","expansion_name":"Primal Clash","era":"XY","release_date":"2015-02-04","release_year":2015,"product_type":"booster_box","pack_count":36,"market_price_usd":4066.66,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/97750","needs_review":false,"review_reason":null},{"product_id":191882,"product_name":"Unified Minds Booster Box","expansion_name":"Unified Minds","era":"Sun & Moon","release_date":"2019-08-02","release_year":2019,"product_type":"booster_box","pack_count":36,"market_price_usd":3376.76,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/191882","needs_review":false,"review_reason":null},{"product_id":107101,"product_name":"XY BREAKthrough Booster Box","expansion_name":"BREAKthrough","era":"XY","release_date":"2015-11-04","release_year":2015,"product_type":"booster_box","pack_count":36,"market_price_usd":3238.35,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/107101","needs_review":false,"review_reason":null},{"product_id":117478,"product_name":"XY Fates Collide Booster Box","expansion_name":"Fates Collide","era":"XY","release_date":"2016-05-02","release_year":2016,"product_type":"booster_box","pack_count":36,"market_price_usd":2754.99,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/117478","needs_review":false,"review_reason":null},{"product_id":185717,"product_name":"Unbroken Bonds Booster Box","expansion_name":"Unbroken Bonds","era":"Sun & Moon","release_date":"2019-05-03","release_year":2019,"product_type":"booster_box","pack_count":36,"market_price_usd":2609.39,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/185717","needs_review":false,"review_reason":null},{"product_id":123446,"product_name":"XY Evolutions Booster Box","expansion_name":"Evolutions","era":"XY","release_date":"2016-11-02","release_year":2016,"product_type":"booster_box","pack_count":36,"market_price_usd":2601.99,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/123446","needs_review":false,"review_reason":null},{"product_id":170273,"product_name":"Celestial Storm Booster Box","expansion_name":"Celestial Storm","era":"Sun & Moon","release_date":"2018-08-03","release_year":2018,"product_type":"booster_box","pack_count":36,"market_price_usd":2559.28,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/170273","needs_review":false,"review_reason":null},{"product_id":242436,"product_name":"Evolving Skies Booster Box","expansion_name":"Evolving Skies","era":"Sword & Shield","release_date":"2021-08-27","release_year":2021,"product_type":"booster_box","pack_count":36,"market_price_usd":2267.08,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/242436","needs_review":false,"review_reason":null},{"product_id":129888,"product_name":"Guardians Rising Booster Box","expansion_name":"Guardians Rising","era":"Sun & Moon","release_date":"2017-05-05","release_year":2017,"product_type":"booster_box","pack_count":36,"market_price_usd":1881.33,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/129888","needs_review":false,"review_reason":null},{"product_id":164296,"product_name":"Forbidden Light Booster Box","expansion_name":"Forbidden Light","era":"Sun & Moon","release_date":"2018-05-04","release_year":2018,"product_type":"booster_box","pack_count":36,"market_price_usd":1631.98,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/164296","needs_review":false,"review_reason":null},{"product_id":175509,"product_name":"Lost Thunder Booster Box","expansion_name":"Lost Thunder","era":"Sun & Moon","release_date":"2018-11-02","release_year":2018,"product_type":"booster_box","pack_count":36,"market_price_usd":1618.82,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/175509","needs_review":false,"review_reason":null},{"product_id":155661,"product_name":"Ultra Prism Booster Box","expansion_name":"Ultra Prism","era":"Sun & Moon","release_date":"2018-02-02","release_year":2018,"product_type":"booster_box","pack_count":36,"market_price_usd":1533.29,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/155661","needs_review":false,"review_reason":null},{"product_id":120076,"product_name":"Steam Siege Booster Box","expansion_name":"Steam Siege","era":"XY","release_date":"2016-08-03","release_year":2016,"product_type":"booster_box","pack_count":36,"market_price_usd":1459.59,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/120076","needs_review":false,"review_reason":null},{"product_id":133773,"product_name":"Burning Shadows Booster Box","expansion_name":"Burning Shadows","era":"Sun & Moon","release_date":"2017-08-04","release_year":2017,"product_type":"booster_box","pack_count":36,"market_price_usd":1286.31,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/133773","needs_review":false,"review_reason":null},{"product_id":126048,"product_name":"Sun & Moon Booster Box","expansion_name":"SM Base Set","era":"Sun & Moon","release_date":"2017-02-03","release_year":2017,"product_type":"booster_box","pack_count":36,"market_price_usd":1015.71,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/126048","needs_review":false,"review_reason":null},{"product_id":247654,"product_name":"Fusion Strike Booster Box","expansion_name":"Fusion Strike","era":"Sword & Shield","release_date":"2021-11-12","release_year":2021,"product_type":"booster_box","pack_count":36,"market_price_usd":974.29,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/247654","needs_review":false,"review_reason":null},{"product_id":277324,"product_name":"Lost Origin Booster Box","expansion_name":"Lost Origin","era":"Sword & Shield","release_date":"2022-09-09","release_year":2022,"product_type":"booster_box","pack_count":36,"market_price_usd":794.34,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/277324","needs_review":false,"review_reason":null},{"product_id":206027,"product_name":"Sword & Shield Booster Box","expansion_name":"Sword & Shield Base Set","era":"Sword & Shield","release_date":"2020-02-07","release_year":2020,"product_type":"booster_box","pack_count":36,"market_price_usd":688.99,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/206027","needs_review":false,"review_reason":null},{"product_id":146995,"product_name":"Crimson Invasion Booster Box","expansion_name":"Crimson Invasion","era":"Sun & Moon","release_date":"2017-11-03","release_year":2017,"product_type":"booster_box","pack_count":36,"market_price_usd":673.42,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/146995","needs_review":false,"review_reason":null},{"product_id":256141,"product_name":"Brilliant Stars Booster Box","expansion_name":"Brilliant Stars","era":"Sword & Shield","release_date":"2022-02-25","release_year":2022,"product_type":"booster_box","pack_count":36,"market_price_usd":554.43,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/256141","needs_review":false,"review_reason":null},{"product_id":283389,"product_name":"Silver Tempest Booster Box","expansion_name":"Silver Tempest","era":"Sword & Shield","release_date":"2022-11-11","release_year":2022,"product_type":"booster_box","pack_count":36,"market_price_usd":519.97,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/283389","needs_review":false,"review_reason":null},{"product_id":210561,"product_name":"Rebel Clash Booster Box","expansion_name":"Rebel Clash","era":"Sword & Shield","release_date":"2020-05-01","release_year":2020,"product_type":"booster_box","pack_count":36,"market_price_usd":483.22,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/210561","needs_review":false,"review_reason":null},{"product_id":236258,"product_name":"Chilling Reign Booster Box","expansion_name":"Chilling Reign","era":"Sword & Shield","release_date":"2021-06-18","release_year":2021,"product_type":"booster_box","pack_count":36,"market_price_usd":459.59,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/236258","needs_review":false,"review_reason":null},{"product_id":493975,"product_name":"Paldea Evolved Booster Box","expansion_name":"Paldea Evolved","era":"Scarlet & Violet","release_date":"2023-06-09","release_year":2023,"product_type":"booster_box","pack_count":36,"market_price_usd":476.84,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/493975","needs_review":false,"review_reason":null},{"product_id":265519,"product_name":"Astral Radiance Booster Box","expansion_name":"Astral Radiance","era":"Sword & Shield","release_date":"2022-05-27","release_year":2022,"product_type":"booster_box","pack_count":36,"market_price_usd":409.43,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/265519","needs_review":false,"review_reason":null},{"product_id":654137,"product_name":"Phantasmal Flames Booster Box","expansion_name":"Phantasmal Flames","era":"Mega Evolution","release_date":"2025-11-14","release_year":2025,"product_type":"booster_box","pack_count":36,"market_price_usd":343.42,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/654137","needs_review":false,"review_reason":null},{"product_id":624679,"product_name":"Destined Rivals Booster Box","expansion_name":"Destined Rivals","era":"Scarlet & Violet","release_date":"2025-05-30","release_year":2025,"product_type":"booster_box","pack_count":36,"market_price_usd":366.59,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/624679","needs_review":false,"review_reason":null},{"product_id":501257,"product_name":"Obsidian Flames Booster Box","expansion_name":"Obsidian Flames","era":"Scarlet & Violet","release_date":"2023-08-11","release_year":2023,"product_type":"booster_box","pack_count":36,"market_price_usd":372.98,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/501257","needs_review":false,"review_reason":null},{"product_id":216853,"product_name":"Darkness Ablaze Booster Box","expansion_name":"Darkness Ablaze","era":"Sword & Shield","release_date":"2020-08-14","release_year":2020,"product_type":"booster_box","pack_count":36,"market_price_usd":353.54,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/216853","needs_review":false,"review_reason":null},{"product_id":543846,"product_name":"Twilight Masquerade Booster Box","expansion_name":"Twilight Masquerade","era":"Scarlet & Violet","release_date":"2024-05-24","release_year":2024,"product_type":"booster_box","pack_count":36,"market_price_usd":350.56,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/543846","needs_review":false,"review_reason":null},{"product_id":221313,"product_name":"Vivid Voltage Booster Box","expansion_name":"Vivid Voltage","era":"Sword & Shield","release_date":"2020-11-13","release_year":2020,"product_type":"booster_box","pack_count":36,"market_price_usd":317.54,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/221313","needs_review":false,"review_reason":null},{"product_id":536225,"product_name":"Temporal Forces Booster Box","expansion_name":"Temporal Forces","era":"Scarlet & Violet","release_date":"2024-03-22","release_year":2024,"product_type":"booster_box","pack_count":36,"market_price_usd":314.45,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/536225","needs_review":false,"review_reason":null},{"product_id":644298,"product_name":"Mega Evolution Booster Box","expansion_name":"Mega Evolution","era":"Mega Evolution","release_date":"2025-09-26","release_year":2025,"product_type":"booster_box","pack_count":36,"market_price_usd":299.4,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/644298","needs_review":false,"review_reason":null},{"product_id":557354,"product_name":"Stellar Crown Booster Box","expansion_name":"Stellar Crown","era":"Scarlet & Violet","release_date":"2024-09-13","release_year":2024,"product_type":"booster_box","pack_count":36,"market_price_usd":300.56,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/557354","needs_review":false,"review_reason":null},{"product_id":565606,"product_name":"Surging Sparks Booster Box","expansion_name":"Surging Sparks","era":"Scarlet & Violet","release_date":"2024-11-08","release_year":2024,"product_type":"booster_box","pack_count":36,"market_price_usd":306.83,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/565606","needs_review":false,"review_reason":null},{"product_id":476452,"product_name":"Scarlet & Violet Booster Box","expansion_name":"Scarlet & Violet Base Set","era":"Scarlet & Violet","release_date":"2023-03-31","release_year":2023,"product_type":"booster_box","pack_count":36,"market_price_usd":294.35,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/476452","needs_review":false,"review_reason":null},{"product_id":229277,"product_name":"Battle Styles Booster Box","expansion_name":"Battle Styles","era":"Sword & Shield","release_date":"2021-03-19","release_year":2021,"product_type":"booster_box","pack_count":36,"market_price_usd":286.7,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/229277","needs_review":false,"review_reason":null},{"product_id":512821,"product_name":"Paradox Rift Booster Box","expansion_name":"Paradox Rift","era":"Scarlet & Violet","release_date":"2023-11-03","release_year":2023,"product_type":"booster_box","pack_count":36,"market_price_usd":285.18,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/512821","needs_review":false,"review_reason":null},{"product_id":712094,"product_name":"Delta Reign Booster Box","expansion_name":"Delta Reign","era":"Mega Evolution","release_date":"2026-11-06","release_year":2026,"product_type":"booster_box","pack_count":36,"market_price_usd":185.22,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/712094","needs_review":false,"review_reason":null},{"product_id":610931,"product_name":"Journey Together Booster Box","expansion_name":"Journey Together","era":"Scarlet & Violet","release_date":"2025-03-28","release_year":2025,"product_type":"booster_box","pack_count":36,"market_price_usd":201.18,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/610931","needs_review":false,"review_reason":null},{"product_id":684444,"product_name":"Chaos Rising Booster Box","expansion_name":"Chaos Rising","era":"Mega Evolution","release_date":"2026-05-22","release_year":2026,"product_type":"booster_box","pack_count":36,"market_price_usd":174.01,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/684444","needs_review":false,"review_reason":null},{"product_id":692939,"product_name":"Pitch Black Booster Box","expansion_name":"Pitch Black","era":"Mega Evolution","release_date":"2026-07-17","release_year":2026,"product_type":"booster_box","pack_count":36,"market_price_usd":173.62,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/692939","needs_review":false,"review_reason":null},{"product_id":672394,"product_name":"Perfect Order Booster Box","expansion_name":"Perfect Order","era":"Mega Evolution","release_date":"2026-03-27","release_year":2026,"product_type":"booster_box","pack_count":36,"market_price_usd":173.62,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/672394","needs_review":false,"review_reason":null},{"product_id":181704,"product_name":"Team Up Elite Trainer Box","expansion_name":"Team Up","era":"Sun & Moon","release_date":"2019-02-01","release_year":2019,"product_type":"etb","pack_count":null,"market_price_usd":4000,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/181704","needs_review":false,"review_reason":null},{"product_id":123741,"product_name":"Generations Elite Trainer Box","expansion_name":"Generations","era":"XY","release_date":null,"release_year":2016,"product_type":"etb","pack_count":null,"market_price_usd":3299,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/123741","needs_review":false,"review_reason":null},{"product_id":170277,"product_name":"Celestial Storm Elite Trainer Box","expansion_name":"Celestial Storm","era":"Sun & Moon","release_date":"2018-08-03","release_year":2018,"product_type":"etb","pack_count":null,"market_price_usd":2091,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/170277","needs_review":false,"review_reason":null},{"product_id":185719,"product_name":"Unbroken Bonds Elite Trainer Box","expansion_name":"Unbroken Bonds","era":"Sun & Moon","release_date":"2019-05-03","release_year":2019,"product_type":"etb","pack_count":null,"market_price_usd":1900,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/185719","needs_review":false,"review_reason":null},{"product_id":199308,"product_name":"Cosmic Eclipse Elite Trainer Box","expansion_name":"Cosmic Eclipse","era":"Sun & Moon","release_date":"2019-11-01","release_year":2019,"product_type":"etb","pack_count":null,"market_price_usd":1875,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/199308","needs_review":false,"review_reason":null},{"product_id":120697,"product_name":"Steam Siege Elite Trainer Box","expansion_name":"Steam Siege","era":"XY","release_date":"2016-08-03","release_year":2016,"product_type":"etb","pack_count":null,"market_price_usd":1800,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/120697","needs_review":false,"review_reason":null},{"product_id":193052,"product_name":"Unified Minds Elite Trainer Box","expansion_name":"Unified Minds","era":"Sun & Moon","release_date":"2019-08-02","release_year":2019,"product_type":"etb","pack_count":null,"market_price_usd":1720,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/193052","needs_review":false,"review_reason":null},{"product_id":107107,"product_name":"Elite Trainer Box [Mewtwo Y]","expansion_name":"BREAKthrough","era":"XY","release_date":"2015-11-04","release_year":2015,"product_type":"etb","pack_count":null,"market_price_usd":1499,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/107107","needs_review":false,"review_reason":null},{"product_id":173393,"product_name":"Dragon Majesty Elite Trainer Box","expansion_name":"Dragon Majesty","era":"Sun & Moon","release_date":null,"release_year":2018,"product_type":"etb","pack_count":null,"market_price_usd":1228,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/173393","needs_review":false,"review_reason":null},{"product_id":145847,"product_name":"Shining Legends Elite Trainer Box","expansion_name":"Shining Legends","era":"Sun & Moon","release_date":null,"release_year":2017,"product_type":"etb","pack_count":null,"market_price_usd":1180,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/145847","needs_review":false,"review_reason":null},{"product_id":111280,"product_name":"XY BREAKpoint Elite Trainer Box","expansion_name":"BREAKpoint","era":"XY","release_date":null,"release_year":2016,"product_type":"etb","pack_count":null,"market_price_usd":1100,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/111280","needs_review":false,"review_reason":null},{"product_id":123447,"product_name":"XY Evolutions Elite Trainer Box [Mega Charizard Y]","expansion_name":"Evolutions","era":"XY","release_date":"2016-11-02","release_year":2016,"product_type":"etb","pack_count":null,"market_price_usd":876.99,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/123447","needs_review":false,"review_reason":null},{"product_id":123448,"product_name":"XY Evolutions Elite Trainer Box [Mega Blastoise]","expansion_name":"Evolutions","era":"XY","release_date":"2016-11-02","release_year":2016,"product_type":"etb","pack_count":null,"market_price_usd":746.74,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/123448","needs_review":false,"review_reason":null},{"product_id":155664,"product_name":"Ultra Prism Elite Trainer Box [Dusk Mane Necrozma]","expansion_name":"Ultra Prism","era":"Sun & Moon","release_date":"2018-02-02","release_year":2018,"product_type":"etb","pack_count":null,"market_price_usd":741.96,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/155664","needs_review":false,"review_reason":null},{"product_id":175511,"product_name":"Lost Thunder Elite Trainer Box","expansion_name":"Lost Thunder","era":"Sun & Moon","release_date":"2018-11-02","release_year":2018,"product_type":"etb","pack_count":null,"market_price_usd":729.8,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/175511","needs_review":false,"review_reason":null},{"product_id":155663,"product_name":"Ultra Prism Elite Trainer Box [Dawn Wings Necrozma]","expansion_name":"Ultra Prism","era":"Sun & Moon","release_date":"2018-02-02","release_year":2018,"product_type":"etb","pack_count":null,"market_price_usd":711.99,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/155663","needs_review":false,"review_reason":null},{"product_id":164303,"product_name":"Forbidden Light Elite Trainer Box","expansion_name":"Forbidden Light","era":"Sun & Moon","release_date":"2018-05-04","release_year":2018,"product_type":"etb","pack_count":null,"market_price_usd":695.69,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/164303","needs_review":false,"review_reason":null},{"product_id":242434,"product_name":"Evolving Skies Elite Trainer Box [Flareon/Jolteon/Umbreon/Leafeon]","expansion_name":"Evolving Skies","era":"Sword & Shield","release_date":"2021-08-27","release_year":2021,"product_type":"etb","pack_count":null,"market_price_usd":552.57,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/242434","needs_review":false,"review_reason":null},{"product_id":194729,"product_name":"Hidden Fates Elite Trainer Box","expansion_name":"Hidden Fates","era":"Sun & Moon","release_date":null,"release_year":2019,"product_type":"etb","pack_count":null,"market_price_usd":549.59,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/194729","needs_review":false,"review_reason":null},{"product_id":503313,"product_name":"151 Elite Trainer Box","expansion_name":"Scarlet & Violet 151","era":"Scarlet & Violet","release_date":null,"release_year":2023,"product_type":"etb","pack_count":null,"market_price_usd":486.62,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/503313","needs_review":false,"review_reason":null},{"product_id":242443,"product_name":"Evolving Skies Elite Trainer Box [Glaceon/Vaporeon/Sylveon/Espeon]","expansion_name":"Evolving Skies","era":"Sword & Shield","release_date":"2021-08-27","release_year":2021,"product_type":"etb","pack_count":null,"market_price_usd":462.23,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/242443","needs_review":false,"review_reason":null},{"product_id":129890,"product_name":"Guardians Rising Elite Trainer Box","expansion_name":"Guardians Rising","era":"Sun & Moon","release_date":"2017-05-05","release_year":2017,"product_type":"etb","pack_count":null,"market_price_usd":461.86,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/129890","needs_review":false,"review_reason":null},{"product_id":528040,"product_name":"Paldean Fates Elite Trainer Box","expansion_name":"Paldean Fates","era":"Scarlet & Violet","release_date":null,"release_year":2024,"product_type":"etb","pack_count":null,"market_price_usd":422.8,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/528040","needs_review":false,"review_reason":null},{"product_id":133776,"product_name":"Burning Shadows Elite Trainer Box","expansion_name":"Burning Shadows","era":"Sun & Moon","release_date":"2017-08-04","release_year":2017,"product_type":"etb","pack_count":null,"market_price_usd":338.92,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/133776","needs_review":false,"review_reason":null},{"product_id":247671,"product_name":"Fusion Strike Elite Trainer Box","expansion_name":"Fusion Strike","era":"Sword & Shield","release_date":"2021-11-12","release_year":2021,"product_type":"etb","pack_count":null,"market_price_usd":336.41,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/247671","needs_review":false,"review_reason":null},{"product_id":242811,"product_name":"Celebrations Elite Trainer Box","expansion_name":"Celebrations","era":"Sword & Shield","release_date":null,"release_year":2021,"product_type":"etb","pack_count":null,"market_price_usd":333.95,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/242811","needs_review":false,"review_reason":null},{"product_id":210572,"product_name":"Rebel Clash Elite Trainer Box","expansion_name":"Rebel Clash","era":"Sword & Shield","release_date":"2020-05-01","release_year":2020,"product_type":"etb","pack_count":null,"market_price_usd":325.48,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/210572","needs_review":false,"review_reason":null},{"product_id":453470,"product_name":"Crown Zenith Elite Trainer Box","expansion_name":"Crown Zenith","era":"Sword & Shield","release_date":null,"release_year":2023,"product_type":"etb","pack_count":null,"market_price_usd":352.37,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/453470","needs_review":false,"review_reason":null},{"product_id":501264,"product_name":"Obsidian Flames Elite Trainer Box","expansion_name":"Obsidian Flames","era":"Scarlet & Violet","release_date":"2023-08-11","release_year":2023,"product_type":"etb","pack_count":null,"market_price_usd":271.78,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/501264","needs_review":false,"review_reason":null},{"product_id":126089,"product_name":"Sun & Moon Elite Trainer Box [Solgaleo]","expansion_name":"SM Base Set","era":"Sun & Moon","release_date":"2017-02-03","release_year":2017,"product_type":"etb","pack_count":null,"market_price_usd":249.03,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/126089","needs_review":false,"review_reason":null},{"product_id":126091,"product_name":"Sun & Moon Elite Trainer Box [Lunala]","expansion_name":"SM Base Set","era":"Sun & Moon","release_date":"2017-02-03","release_year":2017,"product_type":"etb","pack_count":null,"market_price_usd":245.23,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/126091","needs_review":false,"review_reason":null},{"product_id":222986,"product_name":"Sword & Shield Elite Trainer Box Plus [Zamazenta]","expansion_name":"Vivid Voltage","era":"Sword & Shield","release_date":"2020-11-13","release_year":2020,"product_type":"etb","pack_count":null,"market_price_usd":238.97,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/222986","needs_review":false,"review_reason":null},{"product_id":222987,"product_name":"Sword & Shield Elite Trainer Box Plus [Zacian]","expansion_name":"Vivid Voltage","era":"Sword & Shield","release_date":"2020-11-13","release_year":2020,"product_type":"etb","pack_count":null,"market_price_usd":236.51,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/222987","needs_review":false,"review_reason":null},{"product_id":149377,"product_name":"Crimson Invasion Elite Trainer Box","expansion_name":"Crimson Invasion","era":"Sun & Moon","release_date":"2017-11-03","release_year":2017,"product_type":"etb","pack_count":null,"market_price_usd":222.71,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/149377","needs_review":false,"review_reason":null},{"product_id":493974,"product_name":"Paldea Evolved Elite Trainer Box","expansion_name":"Paldea Evolved","era":"Scarlet & Violet","release_date":"2023-06-09","release_year":2023,"product_type":"etb","pack_count":null,"market_price_usd":212.05,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/493974","needs_review":false,"review_reason":null},{"product_id":218791,"product_name":"Champion's Path Elite Trainer Box","expansion_name":"Champion's Path","era":"Sword & Shield","release_date":null,"release_year":2020,"product_type":"etb","pack_count":null,"market_price_usd":211.05,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/218791","needs_review":false,"review_reason":null},{"product_id":670607,"product_name":"Prismatic Evolutions Elite Trainer Box (Dollar General Exclusive)","expansion_name":"Prismatic Evolutions","era":"Scarlet & Violet","release_date":null,"release_year":2025,"product_type":"etb","pack_count":null,"market_price_usd":198.83,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/670607","needs_review":false,"review_reason":null},{"product_id":277335,"product_name":"Lost Origin Elite Trainer Box","expansion_name":"Lost Origin","era":"Sword & Shield","release_date":"2022-09-09","release_year":2022,"product_type":"etb","pack_count":null,"market_price_usd":196.43,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/277335","needs_review":false,"review_reason":null},{"product_id":206038,"product_name":"Sword & Shield Elite Trainer Box [Zacian]","expansion_name":"Sword & Shield Base Set","era":"Sword & Shield","release_date":"2020-02-07","release_year":2020,"product_type":"etb","pack_count":null,"market_price_usd":177.72,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/206038","needs_review":false,"review_reason":null},{"product_id":206039,"product_name":"Sword & Shield Elite Trainer Box [Zamazenta]","expansion_name":"Sword & Shield Base Set","era":"Sword & Shield","release_date":"2020-02-07","release_year":2020,"product_type":"etb","pack_count":null,"market_price_usd":171.15,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/206039","needs_review":false,"review_reason":null},{"product_id":256138,"product_name":"Brilliant Stars Elite Trainer Box","expansion_name":"Brilliant Stars","era":"Sword & Shield","release_date":"2022-02-25","release_year":2022,"product_type":"etb","pack_count":null,"market_price_usd":167.26,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/256138","needs_review":false,"review_reason":null},{"product_id":270708,"product_name":"Pokemon GO Elite Trainer Box","expansion_name":"Pokemon GO","era":"Sword & Shield","release_date":null,"release_year":2022,"product_type":"etb","pack_count":null,"market_price_usd":162.13,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/270708","needs_review":false,"review_reason":null},{"product_id":557350,"product_name":"Stellar Crown Elite Trainer Box","expansion_name":"Stellar Crown","era":"Scarlet & Violet","release_date":"2024-09-13","release_year":2024,"product_type":"etb","pack_count":null,"market_price_usd":160.64,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/557350","needs_review":false,"review_reason":null},{"product_id":630686,"product_name":"Black Bolt Elite Trainer Box","expansion_name":"Black Bolt","era":"Scarlet & Violet","release_date":null,"release_year":2025,"product_type":"etb","pack_count":null,"market_price_usd":172.69,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/630686","needs_review":false,"review_reason":null},{"product_id":283401,"product_name":"Silver Tempest Elite Trainer Box","expansion_name":"Silver Tempest","era":"Sword & Shield","release_date":"2022-11-11","release_year":2022,"product_type":"etb","pack_count":null,"market_price_usd":157.84,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/283401","needs_review":false,"review_reason":null},{"product_id":236261,"product_name":"Chilling Reign Elite Trainer Box [Shadow Rider Calyrex]","expansion_name":"Chilling Reign","era":"Sword & Shield","release_date":"2021-06-18","release_year":2021,"product_type":"etb","pack_count":null,"market_price_usd":151.52,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/236261","needs_review":false,"review_reason":null},{"product_id":654136,"product_name":"Phantasmal Flames Elite Trainer Box","expansion_name":"Phantasmal Flames","era":"Mega Evolution","release_date":"2025-11-14","release_year":2025,"product_type":"etb","pack_count":null,"market_price_usd":165.84,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/654136","needs_review":false,"review_reason":null},{"product_id":532845,"product_name":"Temporal Forces Elite Trainer Box [Walking Wake]","expansion_name":"Temporal Forces","era":"Scarlet & Violet","release_date":"2024-03-22","release_year":2024,"product_type":"etb","pack_count":null,"market_price_usd":144.56,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/532845","needs_review":false,"review_reason":null},{"product_id":478336,"product_name":"Scarlet & Violet Elite Trainer Box [Miraidon]","expansion_name":"Scarlet & Violet Base Set","era":"Scarlet & Violet","release_date":"2023-03-31","release_year":2023,"product_type":"etb","pack_count":null,"market_price_usd":143.9,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/478336","needs_review":false,"review_reason":null},{"product_id":630689,"product_name":"White Flare Elite Trainer Box","expansion_name":"White Flare","era":"Scarlet & Violet","release_date":null,"release_year":2025,"product_type":"etb","pack_count":null,"market_price_usd":156.17,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/630689","needs_review":false,"review_reason":null},{"product_id":221752,"product_name":"Vivid Voltage Elite Trainer Box","expansion_name":"Vivid Voltage","era":"Sword & Shield","release_date":"2020-11-13","release_year":2020,"product_type":"etb","pack_count":null,"market_price_usd":141.76,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/221752","needs_review":false,"review_reason":null},{"product_id":236260,"product_name":"Chilling Reign Elite Trainer Box [Ice Rider Calyrex]","expansion_name":"Chilling Reign","era":"Sword & Shield","release_date":"2021-06-18","release_year":2021,"product_type":"etb","pack_count":null,"market_price_usd":141.48,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/236260","needs_review":false,"review_reason":null},{"product_id":228821,"product_name":"Shining Fates Elite Trainer Box","expansion_name":"Shining Fates","era":"Sword & Shield","release_date":null,"release_year":2021,"product_type":"etb","pack_count":null,"market_price_usd":138.87,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/228821","needs_review":false,"review_reason":null},{"product_id":512813,"product_name":"Paradox Rift Elite Trainer Box [Iron Valiant]","expansion_name":"Paradox Rift","era":"Scarlet & Violet","release_date":"2023-11-03","release_year":2023,"product_type":"etb","pack_count":null,"market_price_usd":135.78,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/512813","needs_review":false,"review_reason":null},{"product_id":610930,"product_name":"Journey Together Elite Trainer Box","expansion_name":"Journey Together","era":"Scarlet & Violet","release_date":"2025-03-28","release_year":2025,"product_type":"etb","pack_count":null,"market_price_usd":134.12,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/610930","needs_review":false,"review_reason":null},{"product_id":229285,"product_name":"Battle Styles Elite Trainer Box [Rapid Strike Urshifu] (Blue)","expansion_name":"Battle Styles","era":"Sword & Shield","release_date":"2021-03-19","release_year":2021,"product_type":"etb","pack_count":null,"market_price_usd":133.59,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/229285","needs_review":false,"review_reason":null},{"product_id":512815,"product_name":"Paradox Rift Elite Trainer Box [Roaring Moon]","expansion_name":"Paradox Rift","era":"Scarlet & Violet","release_date":"2023-11-03","release_year":2023,"product_type":"etb","pack_count":null,"market_price_usd":133.12,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/512815","needs_review":false,"review_reason":null},{"product_id":229284,"product_name":"Battle Styles Elite Trainer Box [Single Strike Urshifu] (Red)","expansion_name":"Battle Styles","era":"Sword & Shield","release_date":"2021-03-19","release_year":2021,"product_type":"etb","pack_count":null,"market_price_usd":132.53,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/229284","needs_review":false,"review_reason":null},{"product_id":668496,"product_name":"Ascended Heroes Elite Trainer Box","expansion_name":"Ascended Heroes","era":"Mega Evolution","release_date":null,"release_year":2026,"product_type":"etb","pack_count":null,"market_price_usd":138.33,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/668496","needs_review":false,"review_reason":null},{"product_id":478335,"product_name":"Scarlet & Violet Elite Trainer Box [Koraidon]","expansion_name":"Scarlet & Violet Base Set","era":"Scarlet & Violet","release_date":"2023-03-31","release_year":2023,"product_type":"etb","pack_count":null,"market_price_usd":131.68,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/478335","needs_review":false,"review_reason":null},{"product_id":532848,"product_name":"Temporal Forces Elite Trainer Box [Iron Leaves ex]","expansion_name":"Temporal Forces","era":"Scarlet & Violet","release_date":"2024-03-22","release_year":2024,"product_type":"etb","pack_count":null,"market_price_usd":125.39,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/532848","needs_review":false,"review_reason":null},{"product_id":265527,"product_name":"Astral Radiance Elite Trainer Box","expansion_name":"Astral Radiance","era":"Sword & Shield","release_date":"2022-05-27","release_year":2022,"product_type":"etb","pack_count":null,"market_price_usd":124.42,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/265527","needs_review":false,"review_reason":null},{"product_id":593355,"product_name":"Prismatic Evolutions Elite Trainer Box","expansion_name":"Prismatic Evolutions","era":"Scarlet & Violet","release_date":null,"release_year":2025,"product_type":"etb","pack_count":null,"market_price_usd":148.98,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/593355","needs_review":false,"review_reason":null},{"product_id":216856,"product_name":"Darkness Ablaze Elite Trainer Box","expansion_name":"Darkness Ablaze","era":"Sword & Shield","release_date":"2020-08-14","release_year":2020,"product_type":"etb","pack_count":null,"market_price_usd":121.95,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/216856","needs_review":false,"review_reason":null},{"product_id":648394,"product_name":"Mega Evolution Elite Trainer Box [Mega Lucario]","expansion_name":"Mega Evolution","era":"Mega Evolution","release_date":"2025-09-26","release_year":2025,"product_type":"etb","pack_count":null,"market_price_usd":120.87,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/648394","needs_review":false,"review_reason":null},{"product_id":565630,"product_name":"Surging Sparks Elite Trainer Box","expansion_name":"Surging Sparks","era":"Scarlet & Violet","release_date":"2024-11-08","release_year":2024,"product_type":"etb","pack_count":null,"market_price_usd":120.51,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/565630","needs_review":false,"review_reason":null},{"product_id":644279,"product_name":"Mega Evolution Elite Trainer Box [Mega Gardevoir]","expansion_name":"Mega Evolution","era":"Mega Evolution","release_date":"2025-09-26","release_year":2025,"product_type":"etb","pack_count":null,"market_price_usd":120.32,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/644279","needs_review":false,"review_reason":null},{"product_id":704143,"product_name":"30th Celebration Elite Trainer Box","expansion_name":"30th Celebration","era":"Mega Evolution","release_date":null,"release_year":2026,"product_type":"etb","pack_count":null,"market_price_usd":122.78,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/704143","needs_review":false,"review_reason":null},{"product_id":552999,"product_name":"Shrouded Fable Elite Trainer Box","expansion_name":"Shrouded Fable","era":"Scarlet & Violet","release_date":null,"release_year":2024,"product_type":"etb","pack_count":null,"market_price_usd":112.4,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/552999","needs_review":false,"review_reason":null},{"product_id":624676,"product_name":"Destined Rivals Elite Trainer Box","expansion_name":"Destined Rivals","era":"Scarlet & Violet","release_date":"2025-05-30","release_year":2025,"product_type":"etb","pack_count":null,"market_price_usd":119.86,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/624676","needs_review":false,"review_reason":null},{"product_id":712102,"product_name":"Delta Reign Elite Trainer Box","expansion_name":"Delta Reign","era":"Mega Evolution","release_date":"2026-11-06","release_year":2026,"product_type":"etb","pack_count":null,"market_price_usd":84.87,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/712102","needs_review":false,"review_reason":null},{"product_id":543845,"product_name":"Twilight Masquerade Elite Trainer Box","expansion_name":"Twilight Masquerade","era":"Scarlet & Violet","release_date":"2024-05-24","release_year":2024,"product_type":"etb","pack_count":null,"market_price_usd":102.84,"price_date":"2026-10-25","tcgplayer_url":"https://www.tcgplayer.com/product/543845","needs_review":false,"review_reason":null},{"product_id":672401,"product_name":"Perfect Order Elite Trainer Box","expansion_name":"Perfect Order","era":"Mega Evolution","release_date":"2026-03-27","release_year":2026,"product_type":"etb","pack_count":null,"market_price_usd":62.88,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/672401","needs_review":false,"review_reason":null},{"product_id":692947,"product_name":"Pitch Black Elite Trainer Box","expansion_name":"Pitch Black","era":"Mega Evolution","release_date":"2026-07-17","release_year":2026,"product_type":"etb","pack_count":null,"market_price_usd":77.28,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/692947","needs_review":false,"review_reason":null},{"product_id":684450,"product_name":"Chaos Rising Elite Trainer Box","expansion_name":"Chaos Rising","era":"Mega Evolution","release_date":"2026-05-22","release_year":2026,"product_type":"etb","pack_count":null,"market_price_usd":70.56,"price_date":"2026-12-28","tcgplayer_url":"https://www.tcgplayer.com/product/684450","needs_review":false,"review_reason":null}]};
+
+/* PriceCharting sealed prices (its main "Ungraded" price column), read from its public price lists. box = one booster box per set; etb = standard ETB variants per set (Pokémon Center and Plus versions left out); pcetb and minitin = individual products. Used on their own where TCGplayer has no price, and averaged with TCGplayer where both exist. Team Rocket is the 1st Edition box (no unlimited box was listed). */
+const PC = {"date":"2026-10-26","box":{"Evolving Skies":2076.75,"Base Set":40775.0,"Destined Rivals":400.0,"Pitch Black":190.2,"Legendary Collection":110200.0,"Chaos Rising":188.68,"Surging Sparks":300.0,"Phantasmal Flames":364.63,"Fusion Strike":927.26,"Evolutions":3055.56,"Skyridge":212500.0,"Lost Origin":736.06,"Mega Evolution":243.56,"Team Up":12775.5,"Perfect Order":166.83,"Journey Together":191.5,"Silver Tempest":508.75,"Team Rocket":23999.99,"Paldea Evolved":466.04,"Brilliant Stars":550.0,"Fossil":18750.0,"Scarlet & Violet":294.99,"Aquapolis":212500.0,"Obsidian Flames":350.0,"Cosmic Eclipse":4677.8,"Deoxys":31266.0,"Chilling Reign":425.8,"Team Rocket Returns":67654.0,"Paradox Rift":284.95,"Roaring Skies":4904.97,"Astral Radiance":400.0,"Vivid Voltage":307.69,"Ancient Origins":7302.75,"Sun & Moon":897.5,"Legendary Treasures":21375.6,"Battle Styles":268.11,"Stellar Crown":297.0,"Twilight Masquerade":322.92,"Unified Minds":3257.5,"Unbroken Bonds":2560.94,"Call of Legends":12250.0,"Phantom Forces":16808.51,"Darkness Ablaze":340.16,"Temporal Forces":307.5,"Jungle":13426.74},"etb":{"30th Celebration":[122.89],"Prismatic Evolutions":[118.5],"Ascended Heroes":[128.97],"Destined Rivals":[113.95],"Celebrations":[285.0],"Pitch Black":[67.21],"Scarlet & Violet 151":[512.42],"Chaos Rising":[66.69],"Generations":[4188.37],"Phantasmal Flames":[146.11],"Crown Zenith":[295.23],"Evolving Skies":[507.87,458.39],"Surging Sparks":[121.5],"Paldean Fates":[424.25],"Perfect Order":[71.72],"Shining Fates":[139.09],"Plasma Storm":[16228.18],"Black Bolt":[145.0],"Obsidian Flames":[270.5],"Lost Origin":[197.5],"Hidden Fates":[500.0],"White Flare":[141.5],"Twilight Masquerade":[112.49],"Mega Evolution":[114.03,107.71],"Champion's Path":[198.77],"Fusion Strike":[321.58],"Brilliant Stars":[155.5],"Team Up":[4099.5],"Silver Tempest":[154.62],"Paldea Evolved":[205.91],"Journey Together":[126.01],"Pokemon GO":[166.0],"Vivid Voltage":[134.98],"Shrouded Fable":[115.0],"Evolutions":[812.8,759.95],"Scarlet & Violet":[131.99,128.0],"Astral Radiance":[130.99],"Darkness Ablaze":[121.41],"Stellar Crown":[147.48],"Roaring Skies":[7250.0],"Shining Legends":[1289.4],"Temporal Forces":[143.99,125.75],"Chilling Reign":[137.41],"Paradox Rift":[134.99,140.0],"Celestial Storm":[1925.0],"Battle Styles":[105.44],"Phantom Forces":[5873.07],"Unified Minds":[1508.88],"Cosmic Eclipse":[1706.5],"Sun & Moon":[226.31,239.5],"Unbroken Bonds":[1775.0],"Burning Shadows":[322.13],"Crimson Invasion":[205.0],"Plasma Blast":[6349.5],"Sword & Shield":[151.5],"Ancient Origins":[4294.41],"Primal Clash":[5969.74],"Dragon Majesty":[1200.0],"Rebel Clash":[295.19],"Guardians Rising":[468.17]},"pcetb":[["Delta Reign","Elite Trainer Box [Pokemon Center]",144.0],["30th Celebration","Elite Trainer Box [Pokemon Center]",293.72],["Ascended Heroes","Elite Trainer Box [Pokemon Center]",331.09],["Pitch Black","Elite Trainer Box [Pokemon Center]",114.53],["Celebrations","Elite Trainer Box [Pokemon Center]",472.23],["Chaos Rising","Elite Trainer Box [Pokemon Center]",112.47],["Prismatic Evolutions","Elite Trainer Box [Pokemon Center]",402.02],["Obsidian Flames","Elite Trainer Box [Pokemon Center]",642.77],["Scarlet & Violet 151","Elite Trainer Box [Pokemon Center]",1069.5],["Phantasmal Flames","Elite Trainer Box [Pokemon Center]",259.76],["Destined Rivals","Elite Trainer Box [Pokemon Center]",396.97],["Perfect Order","Elite Trainer Box [Pokemon Center]",123.01],["Surging Sparks","Elite Trainer Box [Pokemon Center]",260.0],["Paldean Fates","Elite Trainer Box [Pokemon Center]",546.7],["Black Bolt","Elite Trainer Box [Pokemon Center]",259.15],["Astral Radiance","Elite Trainer Box [Pokemon Center]",175.0],["White Flare","Elite Trainer Box [Pokemon Center]",231.48],["Mega Evolution","Elite Trainer Box [Pokemon Center Lucario]",199.96],["Fusion Strike","Elite Trainer Box [Pokemon Center]",464.0],["Brilliant Stars","Elite Trainer Box [Pokemon Center]",226.0],["Mega Evolution","Elite Trainer Box [Pokemon Center Gardevoir]",191.7],["Stellar Crown","Elite Trainer Box [Pokemon Center]",167.5],["Journey Together","Elite Trainer Box [Pokemon Center]",193.33],["Lost Origin","Elite Trainer Box [Pokemon Center]",370.99],["Twilight Masquerade","Elite Trainer Box [Pokemon Center]",178.75],["Shrouded Fable","Elite Trainer Box [Pokemon Center]",164.44],["Pokemon GO","Elite Trainer Box Plus [Pokemon Center]",225.34],["Paldea Evolved","Elite Trainer Box [Pokemon Center]",559.0],["Silver Tempest","Elite Trainer Box [Pokemon Center]",359.09],["Chilling Reign","Elite Trainer Box [Shadow Rider Pokemon Center]",190.0],["Evolving Skies","Elite Trainer Box: Jolteon [Pokemon Center]",1199.99]],"minitin":[["30th Celebration","Mini Tin: Umbreon",28.8],["30th Celebration","Mini Tin: Day Pikachu",25.03],["30th Celebration","Mini Tin: Mewtwo",25.88],["30th Celebration","Mini Tin: Night Pikachu",24.99],["30th Celebration","Mini Tin: Mew",48.93],["30th Celebration","Mini Tin: Espeon",26.08],["30th Celebration","Mini Tin: Moltres",24.44],["30th Celebration","Mini Tin: Zapdos",22.67],["30th Celebration","Mini Tin: Greninja",45.99],["30th Celebration","Mini Tin: Lapras",43.86],["Ascended Heroes","Mini Tin: Pikachu & Tepig",29.72],["Prismatic Evolutions","Mini Tin [Espeon]",38.2],["Prismatic Evolutions","Mini Tin [Umbreon]",41.14],["Scarlet & Violet 151","151 Mini Tin",53.13],["Paldean Fates","Mini Tin: Maushold",88.88],["Shrouded Fable","Mini Tin [Okidogi]",23.74],["Mega Evolution","Mega Heroes Mini Tin: Mega Latias",25.0],["Shining Fates","Shining Fates Mini Tin",142.46]]};
+/* Filled in by build_scores.py: per set, the average of its top 3 TCGplayer card prices (chase), the per-pack chance of pulling them (hit, %) and the EV of the hits per pack (ev, $). Used for every set that has it; hand-entered numbers above are the fallback. */
+const AUTO_SCORES = /*AUTO_START*/{}/*AUTO_END*/;
+const FKEYS = ['tin','bundle','etb','box'];
+const FLABEL = {tin:'Mini Tin',bundle:'Booster Bundle',etb:'Elite Trainer Box',box:'Booster Box'};
+const TLABEL = {booster_box:'Booster Box',etb:'ETB',pokemon_center_etb:'Pokémon Center ETB',tin:'Tin',mini_tin:'Mini Tin',booster_bundle:'Booster Bundle'};
+const ERA = {ME:'Mega Evolution',SV:'Scarlet & Violet',SS:'Sword & Shield',SM:'Sun & Moon',XY:'XY',BW:'Black & White',EX:'EX to HeartGold SoulSilver',WC:'Wizards of the Coast'};
+/* Every English set, newest first within each era (the full list of sets from TCGplayer's Pokémon set list) */
+const ALL_SETS = {
+ ME:'Delta Reign|30th Celebration|Pitch Black|Chaos Rising|Perfect Order|Ascended Heroes|Phantasmal Flames|Mega Evolution',
+ SV:'Black Bolt|White Flare|Destined Rivals|Journey Together|Prismatic Evolutions|Surging Sparks|Stellar Crown|Shrouded Fable|Twilight Masquerade|Temporal Forces|Paldean Fates|Paradox Rift|151|Obsidian Flames|Paldea Evolved|Scarlet & Violet',
+ SS:'Crown Zenith|Silver Tempest|Lost Origin|Pokémon GO|Astral Radiance|Brilliant Stars|Fusion Strike|Celebrations|Evolving Skies|Chilling Reign|Battle Styles|Shining Fates|Vivid Voltage|Champion\'s Path|Darkness Ablaze|Rebel Clash|Sword & Shield',
+ SM:'Cosmic Eclipse|Hidden Fates|Unified Minds|Unbroken Bonds|Detective Pikachu|Team Up|Lost Thunder|Dragon Majesty|Celestial Storm|Forbidden Light|Ultra Prism|Crimson Invasion|Shining Legends|Burning Shadows|Guardians Rising|Sun & Moon',
+ XY:'Evolutions|Steam Siege|Fates Collide|Generations|BREAKpoint|BREAKthrough|Ancient Origins|Roaring Skies|Double Crisis|Primal Clash|Phantom Forces|Furious Fists|Flashfire|XY',
+ BW:'Legendary Treasures|Plasma Blast|Plasma Freeze|Plasma Storm|Boundaries Crossed|Dragon Vault|Dragons Exalted|Dark Explorers|Next Destinies|Noble Victories|Emerging Powers|Black & White',
+ EX:'Call of Legends|HS—Triumphant|HS—Undaunted|HS—Unleashed|HeartGold & SoulSilver|Arceus|Supreme Victors|Rising Rivals|Platinum|Stormfront|Legends Awakened|Majestic Dawn|Great Encounters|Secret Wonders|Mysterious Treasures|Diamond & Pearl|Power Keepers|Dragon Frontiers|Crystal Guardians|Holon Phantoms|Legend Maker|Delta Species|Unseen Forces|Emerald|Deoxys|Team Rocket Returns|FireRed & LeafGreen|Hidden Legends|Team Magma vs Team Aqua|Dragon|Sandstorm|Ruby & Sapphire',
+ WC:'Legendary Collection|Skyridge|Aquapolis|Expedition Base Set|Neo Destiny|Neo Revelation|Neo Discovery|Neo Genesis|Gym Challenge|Gym Heroes|Team Rocket|Base Set 2|Fossil|Jungle|Base Set'};
+/* a few sets are named differently in the price database than in the set list */
+const ALIAS = {'151':'scarlet and violet 151','xy':'xy base set','sun and moon':'sm base set','sword and shield':'sword and shield base set','scarlet and violet':'scarlet and violet base set','base set 1st edition':'base set'};
+const ROUTES = ['home','jev','ev','cpp','db'];
+const EV_ADJUST = 0.85;   /* scales every EV-per-pack estimate on the EV page; lower it to make returns look smaller */
+const $ = id => document.getElementById(id);
+const money = n => '$' + n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const norm = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').trim();
+const skey = n => { const k = norm(n); return ALIAS[k] || k; };
+const F = {q:'',cap:0,fmts:{tin:true,bundle:true,etb:true,box:true},era:'',type:'',sort:'price_desc',onlyTcg:true,showAll:true};
+let DB = [], META = null, bySet = {}, SETLIST = [], route = 'home';
+let LOCAL_SCORES = {}, scoring = false, stopScoring = false, SCORE_PAUSE = 600;
+const PCX = {box:{},etb:{},tin:{}};
+Object.keys(PC.box).forEach(n=>{ PCX.box[skey(n)] = PC.box[n]; });
+Object.keys(PC.etb).forEach(n=>{ PCX.etb[skey(n)] = median(PC.etb[n]); });
+(()=>{ const L={}; PC.minitin.forEach(r=>{ (L[skey(r[0])]=L[skey(r[0])]||[]).push(r[2]); }); Object.keys(L).forEach(k=>{ PCX.tin[k]=median(L[k]); }); })();
+const ERA_OF = {}; Object.keys(ALL_SETS).forEach(c=>ALL_SETS[c].split('|').forEach(n=>{ ERA_OF[skey(n)] = ERA[c]; }));
+/* PriceCharting products shown on the Price Database page (separate from the TCGplayer records) */
+const pcRecords = () => PC.pcetb.map(r=>[r,'pokemon_center_etb',null]).concat(PC.minitin.map(r=>[r,'mini_tin',2])).map(([r,type,packs])=>({product_id:null,product_name:r[1],expansion_name:r[0],era:ERA_OF[skey(r[0])]||'',release_date:null,release_year:null,product_type:type,pack_count:packs,market_price_usd:r[2],price_date:PC.date,tcgplayer_url:null,src:'pc',needs_review:false,review_reason:null}));
+
+const rd = p => p.release_date || String(p.release_year||'');
+/* the set's hit rate times the chance of pulling its chase cards (percent). Set SCALE_BY_PACKS to true to turn it into the chance for a whole product with that many packs. */
+const SCALE_BY_PACKS = false;
+const JEV_SCALE = 10;   /* JEV numbers are shown multiplied by this, purely so they are easier to read */
+const prodHit = (est,packs) => SCALE_BY_PACKS ? (1-Math.pow(1-(est.ph/100)*(est.pc/100),packs))*100 : (est.ph/100)*(est.pc/100)*100;
+function median(a){ a=[...a].sort((x,y)=>x-y); const m=a.length>>1; return a.length%2?a[m]:(a[m-1]+a[m])/2; }
+function tag(f){
+  if(f.src==='tcg') return `<span class="text-emerald-500">TCGplayer${f.date?' · '+f.date.slice(5):''}</span>`;
+  if(f.src==='both') return '<span class="text-emerald-500">Verified by TCGplayer + PriceCharting</span>';
+  if(f.src==='pc') return `<span class="text-sky-300">PriceCharting${f.date?' · '+f.date.slice(5):''}</span>`;
+  return '<span class="text-slate-500">est.</span>';
+}
+
+/* every set ever released, merged with the estimates and with anything the price database knows about */
+function buildSetList(){
+  const m = new Map(); let i = 0;
+  Object.keys(ALL_SETS).forEach(code=>ALL_SETS[code].split('|').forEach(n=>{ const k=skey(n); if(!m.has(k)) m.set(k,{name:n,key:k,era:ERA[code],order:i++,est:null}); }));
+  SETS.forEach(s=>{ const k=skey(s.name); const o=m.get(k)||{key:k,era:'',order:-1}; o.name=s.name; o.est=s; m.set(k,o); });
+  const AUTO = Object.assign({}, AUTO_SCORES, LOCAL_SCORES);
+  Object.keys(AUTO).forEach(n=>{
+    const a=AUTO[n]; if(!a||!(a.chase>0)||!(a.hit>0)) return;
+    const k=skey(n); const o=m.get(k)||{name:n,key:k,era:'',order:-1,est:null};
+    if(o.est && o.est.chaseSrc && /^Verified/.test(o.est.chaseSrc)){
+      o.est = Object.assign({},o.est,{ev:a.ev>0?a.ev:o.est.ev,src:'auto'});
+    } else o.est={name:o.name,chase:a.chase,pc:a.hit,pcNote:'sourced (PullRates.com)',ev:a.ev>0?a.ev:null,src:'auto',chaseSrc:`TCGplayer card prices (top ${a.n})`,formats:(o.est&&o.est.formats)||{}};
+    m.set(k,o);
+  });
+  Object.keys(bySet).forEach(k=>{ if(!m.has(k)){ const r=bySet[k][0]; m.set(k,{name:r.expansion_name,key:k,era:r.era||'',order:-1,est:null}); } });
+  SETLIST = [...m.values()];
+}
+const setPass = o => (!F.q || norm(o.name).includes(norm(F.q))) && (!F.era || o.era===F.era);
+
+/* verified price for a set + format: TCGplayer (database, median if several products; retailer exclusives left out),
+   PriceCharting (boxes, standard ETBs, mini tins), or the average of the two when both exist */
+function dbFormat(o,key){
+  const recs = (bySet[o.key]||[]).filter(p=>p.market_price_usd>0 && p.src!=='pc');
+  const type = {box:'booster_box',etb:'etb',tin:'mini_tin'}[key];
+  const r = type ? recs.filter(p=>p.product_type===type && !(key==='etb' && /exclusive/i.test(p.product_name))) : [];
+  const tp = r.length ? median(r.map(p=>p.market_price_usd)) : null;
+  const pv = (PCX[key]||{})[o.key], pp = pv>0 ? pv : null;
+  if(tp===null && pp===null) return null;
+  const packs = key==='box'?36:key==='tin'?2:(((o.est&&o.est.formats.etb)||{}).packs||9);
+  const round = v => Math.round(v*100)/100;
+  if(tp!==null && pp!==null) return {price:round((tp+pp)/2), packs, src:'both', date:r[0].price_date};
+  if(tp!==null) return {price:round(tp), packs, src:'tcg', date:r[0].price_date};
+  return {price:round(pp), packs, src:'pc', date:PC.date};
+}
+function fmts(o){
+  const out = {};
+  FKEYS.forEach(k=>{
+    if(!F.fmts[k]) return;
+    const e = o.est && o.est.formats[k];
+    const f = dbFormat(o,k) || (!F.onlyTcg && e ? {price:e.price,packs:e.packs,src:'est'} : null);
+    if(f && f.price>0 && (!F.cap || f.price<=F.cap)) out[k]=f;
+  });
+  return out;
+}
+const cheapest = f => Object.keys(f).reduce((a,b)=>f[a].price/f[a].packs<=f[b].price/f[b].packs?a:b);
+const emptyRow = n => `<tr><td colspan="${n}" class="p-6 text-slate-400">No results match these filters. <button type="button" class="underline font-bold" onclick="resetFilters()">Clear filters</button></td></tr>`;
+const dash = '<td class="p-4 text-right text-slate-600">—</td>';
+const rankCell = (i,scored) => scored ? `<td class="p-4"><span class="rank${i<3?' top':''}">${i+1}</span></td>` : '<td class="p-4"><span class="rank">–</span></td>';
+const note = t => `<span class="pill t-tin">${t}</span>`;
+const sortOther = (a,b) => ((a.state==='noprice')-(b.state==='noprice')) || (a.o.order-b.o.order);
+
+function setKey(n,show){
+  $('keycard-'+n).classList.toggle('hidden',!show);
+  $('keyshow-'+n).classList.toggle('hidden',show);
+  try{ localStorage.setItem('key-'+n, show?'1':'0'); }catch(e){}
+}
+
+function renderCoverage(){
+  const live = META.status==='live';
+  $('coverage').textContent = `${DB.length} products tracked across ${SETLIST.length} sets · ${live?'TCGplayer prices live from Pallet.Club':'saved TCGplayer snapshot (boxes and ETBs)'} + PriceCharting boxes, ETBs and mini tins · prices as of ${(META.prices_as_of||'').slice(0,10)}`;
+}
+
+/* reference averages over every scored set, with the filters set aside */
+function baseline(){
+  const save = JSON.parse(JSON.stringify(F));
+  Object.assign(F,{q:'',cap:0,fmts:{tin:true,bundle:true,etb:true,box:true},era:'',onlyTcg:true,showAll:true});
+  const jev=[], score=[], evp=[];
+  SETLIST.forEach(o=>{
+    const f = fmts(o), ks = Object.keys(f);
+    if(!ks.length || !o.est) return;
+    if(o.est.pc>0 && o.est.ph>0){ let best=-1; ks.forEach(k=>{ const hit=prodHit(o.est,f[k].packs), v=(o.est.chase/f[k].price)*(hit/100); if(v>best) best=v; }); jev.push(best); }
+    if(o.est.ev){
+      const ev=o.est.ev*(o.est.src?1:EV_ADJUST), avg=ks.reduce((a,k)=>a+f[k].price/f[k].packs,0)/ks.length;
+      score.push(ev/avg*100); evp.push(ev);
+    }
+  });
+  Object.assign(F,save);
+  return {jev,score,evp};
+}
+const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+
+function renderJev(){
+  const scored = [], other = [];
+  SETLIST.forEach(o=>{
+    if(!setPass(o)) return;
+    const f = fmts(o), ks = Object.keys(f);
+    if(o.est && o.est.pc>0 && o.est.ph>0 && ks.length){
+      let best = null;
+      ks.forEach(k=>{
+        const hit = prodHit(o.est,f[k].packs), jev = (o.est.chase/f[k].price)*(hit/100);
+        if(!best||jev>best.jev) best = {k,f:f[k],hit,jev};
+      });
+      scored.push({o,...best});
+    } else if(F.showAll){
+      if(ks.length){ const k = cheapest(f); other.push({o,k,f:f[k],state:'unscored'}); }
+      else if(!F.cap) other.push({o,state:'noprice'});
+    }
+  });
+  scored.sort((a,b)=>b.jev-a.jev); other.sort(sortOther);
+  $('count-jev').textContent = `Showing ${scored.length+other.length} of ${SETLIST.length} sets · ${scored.length} scored`;
+  const B = baseline(), aAll = mean(B.jev), aShown = mean(scored.map(r=>r.jev));
+  $('avg-jev').textContent = aAll===null ? '' : `Average JEV across all ${B.jev.length} scored sets: ${(aAll*JEV_SCALE).toFixed(4)}` + (aShown!==null && Math.abs(aShown-aAll)*JEV_SCALE>0.0005 ? ` · across the ${scored.length} shown: ${(aShown*JEV_SCALE).toFixed(4)}` : '');
+  const tb = $('leaderboard-body'); tb.innerHTML='';
+  const add = (html,i)=>{ const tr=document.createElement('tr'); tr.className=(i%2?'':'bg-slate-900/50 ')+'hover:bg-slate-800/40 transition'; tr.innerHTML=html; tb.appendChild(tr); };
+  scored.forEach((r,i)=>{
+    let badge = 'text-slate-400 bg-slate-950';
+    if(aAll!==null && r.jev>=aAll*1.5) badge='text-yellow-300 bg-yellow-400/10 border border-yellow-500/40';
+    else if(aAll!==null && r.jev>=aAll) badge='text-sky-300 bg-sky-400/10 border border-sky-500/30';
+    add(`${rankCell(i,true)}<td class="p-4 font-semibold text-slate-200">${r.o.name}</td>
+<td class="p-4 text-slate-400 text-xs">${FLABEL[r.k]} (${r.f.packs}-pack)</td>
+<td class="p-4 text-right text-slate-300 font-mono">${money(r.f.price)}<div class="text-[10px]">${tag(r.f)}</div></td>
+<td class="p-4 text-right text-slate-300 font-mono">${money(r.o.est.chase)}<div class="text-[10px] text-slate-500">${r.o.est.chaseSrc||'est.'}</div></td><td class="p-4 text-right text-slate-400 font-mono">${r.hit.toFixed(3)}%<div class="text-[10px] text-slate-500">${r.o.est.ph}% hit, ${r.o.est.phSrc||'owner figure'} × ${r.o.est.pcLo?`${r.o.est.pcLo}–${r.o.est.pcHi}`:'~'+r.o.est.pc}% chase, ${r.o.est.pcNote}</div></td>
+<td class="p-4 text-right"><span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold ${badge}">${(r.jev*JEV_SCALE).toFixed(4)}</span></td>`,i);
+  });
+  other.forEach((r,j)=>{
+    const i = scored.length+j;
+    if(r.state==='unscored') add(`${rankCell(i,false)}<td class="p-4 font-semibold text-slate-200">${r.o.name}</td><td class="p-4 text-slate-400 text-xs">${FLABEL[r.k]}${r.f.packs?` (${r.f.packs}-pack)`:''}</td>
+<td class="p-4 text-right text-slate-300 font-mono">${money(r.f.price)}<div class="text-[10px]">${tag(r.f)}</div></td>${r.o.est&&r.o.est.chase?`<td class="p-4 text-right text-slate-300 font-mono">${money(r.o.est.chase)}<div class="text-[10px] text-slate-500">${r.o.est.chaseSrc||''}</div></td>`:dash}${dash}<td class="p-4 text-right">${note('Not scored yet')}</td>`,i);
+    else add(`${rankCell(i,false)}<td class="p-4 font-semibold text-slate-200">${r.o.name}</td><td class="p-4 text-slate-400 text-xs">—</td>${dash}${dash}${dash}<td class="p-4 text-right">${note('No price found')}</td>`,i);
+  });
+  if(!scored.length && !other.length) tb.innerHTML = emptyRow(7);
+}
+
+function renderEv(){
+  const scored = [], other = [];
+  SETLIST.forEach(o=>{
+    if(!setPass(o)) return;
+    const f = fmts(o), ks = Object.keys(f);
+    if(ks.length){
+      const avg = ks.reduce((a,k)=>a+f[k].price/f[k].packs,0)/ks.length;
+      if(o.est && o.est.ev){
+        const ev = o.est.ev*(o.est.src?1:EV_ADJUST), pct = k => ev*f[k].packs/f[k].price*100;
+        scored.push({o,f,ev,avg,score:ev/avg*100,best:Math.max(...ks.map(pct))});
+      } else if(F.showAll) other.push({o,f,avg,state:'unscored'});
+    } else if(F.showAll && !F.cap) other.push({o,state:'noprice'});
+  });
+  scored.sort((a,b)=>b.score-a.score); other.sort(sortOther);
+  $('count-ev').textContent = `Showing ${scored.length+other.length} of ${SETLIST.length} sets · ${scored.length} scored`;
+  const B = baseline(), sAll = mean(B.score), pAll = mean(B.evp), sShown = mean(scored.map(r=>r.score));
+  $('avg-ev').textContent = sAll===null ? '' : `Average set score across all ${B.score.length} scored sets: ${sAll.toFixed(1)} · average EV per pack: ${money(pAll)}` + (sShown!==null && Math.abs(sShown-sAll)>0.05 ? ` · set score across the ${scored.length} shown: ${sShown.toFixed(1)}` : '');
+  const tb = $('ev-body'); tb.innerHTML='';
+  const add = (html,i)=>{ const tr=document.createElement('tr'); tr.className=(i%2?'':'bg-slate-900/50 ')+'hover:bg-slate-800/40 transition'; tr.innerHTML=html; tb.appendChild(tr); };
+  scored.forEach((r,i)=>{
+    const tds = FKEYS.map(k=>{
+      const f = r.f[k];
+      if(!f) return dash;
+      const p = r.ev*f.packs/f.price*100;
+      const v = p===r.best ? `<span class="best font-mono">${p.toFixed(1)}</span>` : `<span class="font-mono text-slate-300">${p.toFixed(1)}</span>`;
+      return `<td class="p-4 text-right">${v}<div class="text-[10px] font-mono mt-0.5 text-slate-500">${money(f.price)} · ${tag(f)}</div></td>`;
+    }).join('');
+    add(`${rankCell(i,true)}<td class="p-4 font-semibold text-slate-200">${r.o.name}</td>
+<td class="p-4 text-right text-slate-300 font-mono">${money(r.ev)}</td><td class="p-4 text-right text-slate-300 font-mono">${money(r.avg)}</td>
+<td class="p-4 text-right"><span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold text-sky-300 bg-sky-400/10 border border-sky-500/30">${r.score.toFixed(1)}</span></td>${tds}`,i);
+  });
+  other.forEach((r,j)=>{
+    const i = scored.length+j;
+    if(r.state==='unscored'){
+      const tds = FKEYS.map(k=>{ const f=r.f[k]; return f ? `<td class="p-4 text-right text-slate-600">—<div class="text-[10px] font-mono mt-0.5 text-slate-500">${money(f.price)} · ${tag(f)}</div></td>` : dash; }).join('');
+      add(`${rankCell(i,false)}<td class="p-4 font-semibold text-slate-200">${r.o.name}</td>${dash}<td class="p-4 text-right text-slate-300 font-mono">${money(r.avg)}</td><td class="p-4 text-right">${note('Not scored yet')}</td>${tds}`,i);
+    } else add(`${rankCell(i,false)}<td class="p-4 font-semibold text-slate-200">${r.o.name}</td>${dash}${dash}<td class="p-4 text-right">${note('No price found')}</td>${dash}${dash}${dash}${dash}`,i);
+  });
+  if(!scored.length && !other.length) tb.innerHTML = emptyRow(9);
+}
+
+function renderCpp(){
+  const rows = [], none = [];
+  SETLIST.forEach(o=>{
+    if(!setPass(o)) return;
+    const f = fmts(o), ks = Object.keys(f);
+    if(ks.length){ const k = cheapest(f); rows.push({o,f,k,pp:f[k].price/f[k].packs}); }
+    else if(F.showAll && !F.cap) none.push(o);
+  });
+  rows.sort((a,b)=>a.pp-b.pp); none.sort((a,b)=>a.order-b.order);
+  $('count-cpp').textContent = `Showing ${rows.length+none.length} of ${SETLIST.length} sets · ${rows.length} with a price`;
+  const tb = $('cpp-body'); tb.innerHTML='';
+  const add = (html,i)=>{ const tr=document.createElement('tr'); tr.className=(i%2?'':'bg-slate-900/50 ')+'hover:bg-slate-800/40 transition'; tr.innerHTML=html; tb.appendChild(tr); };
+  rows.forEach((r,i)=>{
+    const cells = FKEYS.map(k=>{
+      const f = r.f[k];
+      if(!f) return dash;
+      const v = f.price/f.packs, txt = money(v);
+      return `<td class="p-4 text-right">${k===r.k?`<span class="best font-mono">${txt}</span>`:`<span class="font-mono text-slate-300">${txt}</span>`}<div class="text-[10px] font-mono mt-0.5 text-slate-500">${money(f.price)} · ${tag(f)}</div></td>`;
+    }).join('');
+    add(`${rankCell(i,true)}<td class="p-4 font-semibold text-slate-200">${r.o.name}</td><td class="p-4 text-slate-400 text-xs">${r.o.era||'—'}</td>
+<td class="p-4 text-slate-400 text-xs">${FLABEL[r.k]}</td><td class="p-4 text-right text-slate-200 font-mono font-semibold">${money(r.pp)}</td>${cells}`,i);
+  });
+  none.forEach((o,j)=>{ const i=rows.length+j; add(`${rankCell(i,false)}<td class="p-4 font-semibold text-slate-200">${o.name}</td><td class="p-4 text-slate-400 text-xs">${o.era||'—'}</td><td class="p-4 text-slate-400 text-xs">—</td><td class="p-4 text-right">${note('No price found')}</td>${dash}${dash}${dash}${dash}`,i); });
+  if(!rows.length && !none.length) tb.innerHTML = emptyRow(9);
+}
+
+function renderDb(){
+  const q = norm(F.q);
+  const price = p => p.market_price_usd>0 ? p.market_price_usd : null;
+  const rows = DB.filter(p=>(!F.type||p.product_type===F.type)&&(!F.era||p.era===F.era)&&(!q||norm(p.product_name+' '+p.expansion_name).includes(q))&&(!F.cap||(price(p)!==null&&price(p)<=F.cap)));
+  rows.sort((a,b)=>{
+    if(F.sort==='name') return a.product_name.localeCompare(b.product_name);
+    if(F.sort==='new') return rd(b).localeCompare(rd(a));
+    const x=price(a), y=price(b);
+    if(x===null||y===null) return (x===null)-(y===null);
+    return F.sort==='price_asc' ? x-y : y-x;
+  });
+  $('count-db').textContent = `Showing ${rows.length} of ${DB.length} products`;
+  const tb = $('db-body'); tb.innerHTML='';
+  rows.slice(0,500).forEach((p,i)=>{
+    const pp = price(p), per = pp && p.pack_count ? money(pp/p.pack_count) : '—';
+    const cell = !pp ? '<span class="text-amber-400 text-xs">Needs review</span>'
+      : p.src==='pc' ? `<span class="text-slate-200">${money(pp)}</span><div class="text-[10px]">${tag({src:'pc',date:p.price_date})}</div>`
+      : `<a class="text-slate-200 hover:text-yellow-300 underline decoration-slate-700" target="_blank" rel="noopener" href="${p.tcgplayer_url}">${money(pp)}</a><div class="text-[10px]">${tag({src:'tcg',date:p.price_date})}</div>`;
+    const tr = document.createElement('tr');
+    tr.className = (i%2?'':'bg-slate-900/50 ')+'hover:bg-slate-800/40 transition';
+    tr.innerHTML = `<td class="p-4 font-semibold text-slate-200">${p.product_name}</td><td class="p-4"><span class="pill t-${p.product_type}">${TLABEL[p.product_type]||p.product_type}</span></td>
+<td class="p-4 text-slate-300">${p.expansion_name||'—'}</td><td class="p-4 text-slate-400 text-xs">${p.era||'—'}</td><td class="p-4 text-slate-400 text-xs">${rd(p)||'—'}</td>
+<td class="p-4 text-right text-slate-400 font-mono">${p.pack_count||'—'}</td><td class="p-4 text-right font-mono">${cell}</td><td class="p-4 text-right text-slate-400 font-mono">${per}</td>`;
+    tb.appendChild(tr);
+  });
+  if(!rows.length) tb.innerHTML = emptyRow(8);
+}
+
+function renderAll(){ renderCoverage(); renderJev(); renderEv(); renderCpp(); renderDb(); }
+
+function readControls(){
+  F.q = $('f-q').value;
+  F.cap = +(document.querySelector('input[name=cap]:checked')||{value:0}).value;
+  FKEYS.forEach(k=>{ F.fmts[k] = $('fmt-'+k).checked; });
+  F.era = $('f-era').value; F.type = $('f-type').value; F.sort = $('f-sort').value;
+  F.onlyTcg = $('only-tcg').checked; F.showAll = $('show-all').checked;
+  renderAll();
+}
+function resetFilters(){
+  $('f-q').value=''; document.querySelector('input[name=cap][value="0"]').checked = true;
+  FKEYS.forEach(k=>{ $('fmt-'+k).checked = true; });
+  $('f-era').value=''; $('f-type').value=''; $('f-sort').value='price_desc'; $('only-tcg').checked = true; $('show-all').checked = true;
+  readControls();
+}
+
+function parseHash(){ return location.hash.replace(/^#\/?/,'') || 'home'; }
+function go(r){
+  route = ROUTES.includes(r) ? r : 'home';
+  ROUTES.forEach(k=>{
+    $('tab-'+k).classList.toggle('hidden',k!==route);
+    const a = document.querySelector('#nav a[data-r="'+k+'"]');
+    a.classList.toggle('active',k===route);
+    if(k===route) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('[data-for]').forEach(el=>el.classList.toggle('hidden',!el.dataset.for.split(' ').includes(route)));
+  $('filter-box').classList.toggle('hidden',route==='home');
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+function navigate(r){
+  go(r);
+  try{ if(location.hash !== '#/'+r) history.pushState(null,'','#/'+r); }catch(e){ /* address bar can't change inside some previews; the page still switches */ }
+}
+
+const FEEDS = [['booster-box','booster_box'],['etb','etb'],['pc-etb','pokemon_center_etb'],['tin','tin']];
+
+/* Reads Pallet.Club's public JSON exports (TCGplayer Market Price via TCGCSV). Throws if any feed fails or stops saying it is TCGplayer data. */
+async function loadLive(){
+  const get = t => Promise.race([
+    fetch('https://www.pallet.club/leaderboard/sealed.json?type='+t).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),20000))]);
+  const feeds = await Promise.all(FEEDS.map(f=>get(f[0])));
+  const out = {}; let asOf = null;
+  feeds.forEach((j,i)=>{
+    if(!/TCGplayer Market Price/.test(j.source||'') || !(j.products||[]).length) throw new Error('unexpected feed');
+    asOf = j.prices_as_of || asOf;
+    const date = (j.prices_as_of||'').slice(0,10);
+    j.products.forEach(p=>{
+      const m = (p.tcgplayer_url||'').match(/\/product\/(\d+)/), id = m ? +m[1] : null;
+      let type = FEEDS[i][1]; if(type==='tin' && /mini tin/i.test(p.product)) type='mini_tin';
+      const price = p.price_usd>0 ? p.price_usd : null, why = [];
+      if(!id) why.push('no TCGplayer product ID');
+      if(!price) why.push('no TCGplayer market price');
+      if(!p.set) why.push('no expansion name');
+      if(!p.release_date) why.push('no release date');
+      const key = id!==null ? id : type+':'+p.product;
+      if(!out[key]) out[key] = {product_id:id,product_name:p.product,expansion_name:p.set,era:p.era,release_date:p.release_date,product_type:type,pack_count:p.packs,market_price_usd:price,price_date:price?date:null,tcgplayer_url:p.tcgplayer_url,needs_review:why.length>0,review_reason:why.join('; ')||null};
+    });
+  });
+  return {prices_as_of:asOf, products:Object.values(out)};
+}
+
+function setDb(data,status){
+  META = {prices_as_of:data.prices_as_of, status}; DB = (data.products||[]).concat(pcRecords()); bySet = {};
+  DB.forEach(p=>{ const k=skey(p.expansion_name); (bySet[k]=bySet[k]||[]).push(p); });
+  buildSetList();
+  const ts=$('f-type'), es=$('f-era'), tv=ts.value, ev=es.value;
+  ts.length=1; es.length=1;
+  Object.keys(TLABEL).filter(k=>DB.some(p=>p.product_type===k)).forEach(k=>ts.add(new Option(TLABEL[k],k)));
+  const eras = Object.values(ERA); DB.forEach(p=>{ if(p.era && !eras.includes(p.era)) eras.push(p.era); });
+  eras.forEach(x=>es.add(new Option(x,x)));
+  ts.value=tv; es.value=ev;
+  readControls();
+}
+
+
+/* ---------- automatic scoring: runs in the browser ----------
+   For each XY-and-newer set: PullRates.com gives the pull rate of every rarity (and of one specific card where published) plus the card list;
+   TCGCSV (a free daily copy of TCGplayer's data) gives every card's market price. The three most valuable cards that have a pull rate
+   give chase (their average price) and hit (chance per pack of pulling any of them). ev is the value of the hit cards per pack (commons not counted). */
+const SCORE_SETS = ("Delta Reign|30th Celebration|Pitch Black|Chaos Rising|Perfect Order|Ascended Heroes|Phantasmal Flames|Mega Evolution|Black Bolt|White Flare|Destined Rivals|Journey Together|Prismatic Evolutions|Surging Sparks|Stellar Crown|Shrouded Fable|Twilight Masquerade|Temporal Forces|Paldean Fates|Paradox Rift|151|Obsidian Flames|Paldea Evolved|Scarlet & Violet|"
+ +"Crown Zenith|Silver Tempest|Lost Origin|Pokémon GO|Astral Radiance|Brilliant Stars|Fusion Strike|Celebrations|Evolving Skies|Chilling Reign|Battle Styles|Shining Fates|Vivid Voltage|Champion's Path|Darkness Ablaze|Rebel Clash|Sword & Shield|"
+ +"Cosmic Eclipse|Hidden Fates|Unified Minds|Unbroken Bonds|Detective Pikachu|Team Up|Lost Thunder|Dragon Majesty|Celestial Storm|Forbidden Light|Ultra Prism|Crimson Invasion|Shining Legends|Burning Shadows|Guardians Rising|Sun & Moon|"
+ +"Evolutions|Steam Siege|Fates Collide|Generations|BREAKpoint|BREAKthrough|Ancient Origins|Roaring Skies|Double Crisis|Primal Clash|Phantom Forces|Furious Fists|Flashfire|XY").split('|');
+const SLUGS = {'30th Celebration':'30th-anniversary','151':'151','Pokémon GO':'pokemon-go',"Champion's Path":'champions-path','Scarlet & Violet':'scarlet-and-violet','Sword & Shield':'sword-and-shield','Sun & Moon':'sun-and-moon','XY':'xy'};
+const GROUP_ALIASES = {'scarlet violet':['scarlet violet base set'],'sword shield':['sword shield base set'],'sun moon':['sun moon base set','sm base set'],'xy':['xy base set'],'151':['scarlet violet 151'],'30th celebration':['30th anniversary','30th celebration']};
+const EXTRA_GROUP_WORDS = ['gallery','classic collection','vault'];
+const TCGCSV = 'https://tcgcsv.com/tcgplayer/3', SCORE_KEY = 'ev-auto-scores';
+const gnorm = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+const slugOf = n => SLUGS[n] || gnorm(n).replace(/ /g,'-');
+const tierKey = n => gnorm(n).split(' ').filter(w=>w && w!=='rare').sort().join('|');
+const cardNo = v => String(v||'').split('/')[0].trim().toUpperCase().replace(/^0+(?=\w)/,'');
+const stripPrefix = n => String(n||'').replace(/^\s*(?:SV|SWSH|SM|XY|ME|SVE|BW|DP|PL|HGSS)[0-9.]*\s*[:\-]\s*/i,'');
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+async function getText(u){ const r = await fetch(u); if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }
+
+function parsePullrates(page){
+  let text = page.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi,'').replace(/<[^>]+>/g,'\n');
+  const ta = document.createElement('textarea'); ta.innerHTML = text; text = ta.value;
+  const flat = text.replace(/\s+/g,' '), low = flat.toLowerCase();
+  const a = low.indexOf('pull rate table'), b = a>=0 ? low.indexOf('frequently asked questions',a) : -1;
+  const section = a>=0 && b>a ? flat.slice(a,b) : flat;
+  const tiers = {}; let m;
+  const pn = /((?:[A-Z][A-Za-z']*\s)+?)\s*(\d+(?:\.\d+)?)%\s*±\s*[\d.]+%\s*·\s*1 in (\d+)(?:\s*One specific card:\s*1 in (\d+) packs)?/g;
+  while((m = pn.exec(section))) tiers[tierKey(m[1])] = {any:parseFloat(m[2])/100, one:m[4]?1/+m[4]:null};
+  if(!Object.keys(tiers).length){
+    const po = /((?:[A-Z][A-Za-z']*\s)+?)\s*1:(\d+)/g, s2 = section+' ';
+    while((m = po.exec(s2))) tiers[tierKey(m[1])] = {any:1/+m[2], one:null};
+  }
+  const cards = {};
+  text.split('\n').forEach(line=>{ const mm = line.trim().match(/#([A-Za-z0-9]+)\s+(.+?)\s+—\s+([A-Za-z' ]+?)\s*$/); if(mm) cards[cardNo(mm[1])] = tierKey(mm[3]); });
+  return {tiers, cards};
+}
+function groupsFor(name,groups){
+  const want = gnorm(name), ok = [want].concat(GROUP_ALIASES[want]||[]);
+  return groups.filter(g=>{ const n = gnorm(stripPrefix(g.name)); return ok.includes(n) || ok.some(w=>n.startsWith(w+' ') && EXTRA_GROUP_WORDS.some(x=>n.includes(x))); }).map(g=>g.groupId);
+}
+async function cardPrices(gid){
+  const products = JSON.parse(await getText(`${TCGCSV}/${gid}/products`)).results||[];
+  await sleep(SCORE_PAUSE/2);
+  const prices = JSON.parse(await getText(`${TCGCSV}/${gid}/prices`)).results||[];
+  const best = {}; prices.forEach(p=>{ if(p.marketPrice) best[p.productId] = Math.max(best[p.productId]||0, +p.marketPrice); });
+  const out = [];
+  products.forEach(pr=>{
+    const ext = {}; (pr.extendedData||[]).forEach(e=>{ ext[e.name] = e.value; });
+    if(ext.Number && best[pr.productId]) out.push({number:cardNo(ext.Number), name:pr.cleanName||pr.name, price:best[pr.productId]});
+  });
+  return out;
+}
+function scoreSet(tiers,listing,cards){
+  const count = {}; Object.values(listing).forEach(t=>{ count[t] = (count[t]||0)+1; });
+  const scored = [];
+  cards.forEach(c=>{
+    const t = listing[c.number]; if(t===undefined || !tiers[t]) return;
+    const info = tiers[t];
+    scored.push(Object.assign({}, c, {tier:t, p: info.one || info.any/Math.max(count[t]||1,1)}));
+  });
+  if(!scored.length) return null;
+  scored.sort((x,y)=>y.price-x.price);
+  const top = scored.slice(0,3);
+  let ev = 0;
+  Object.keys(tiers).forEach(t=>{ const pr = scored.filter(c=>c.tier===t).map(c=>c.price); if(pr.length) ev += tiers[t].any*pr.reduce((a,b)=>a+b,0)/pr.length; });
+  const r2 = v => Math.round(v*100)/100, r4 = v => Math.round(v*10000)/10000;
+  return {chase:r2(top.reduce((a,c)=>a+c.price,0)/top.length), hit:r4(top.reduce((a,c)=>a+c.p,0)*100), ev:r2(ev), n:top.length, cards:top.map(c=>`${c.name} #${c.number}`)};
+}
+function applyScores(){ buildSetList(); readControls(); }
+function saveScores(){ try{ localStorage.setItem(SCORE_KEY, JSON.stringify({date:new Date().toISOString().slice(0,10), scores:LOCAL_SCORES})); }catch(e){} }
+
+async function runScoring(){
+  const st = $('score-status'), btn = $('score-btn');
+  if(scoring){ stopScoring = true; return; }
+  scoring = true; stopScoring = false; btn.textContent = 'Stop';
+  const out = {}, failed = []; let blocked = 0, done = 0;
+  try{
+    st.textContent = 'Reading TCGplayer’s set list…';
+    const groups = JSON.parse(await getText(TCGCSV+'/groups')).results||[];
+    for(const name of SCORE_SETS){
+      if(stopScoring) break;
+      done++; st.textContent = `Scoring ${done} of ${SCORE_SETS.length}: ${name}`;
+      try{
+        const gids = groupsFor(name,groups);
+        if(!gids.length) throw new Error('no matching TCGplayer group');
+        await sleep(SCORE_PAUSE);
+        const pr = parsePullrates(await getText('https://pullrates.com/set/'+slugOf(name)));
+        if(!Object.keys(pr.tiers).length || !Object.keys(pr.cards).length) throw new Error('could not read pull rates');
+        let cards = [];
+        for(const g of gids){ await sleep(SCORE_PAUSE/2); cards = cards.concat(await cardPrices(g)); }
+        const res = scoreSet(pr.tiers,pr.cards,cards);
+        if(!res) throw new Error('no card matched both a price and a pull rate');
+        out[name] = res; blocked = 0;
+      }catch(e){
+        failed.push(`${name}: ${e.message}`);
+        if(e instanceof TypeError && !Object.keys(out).length && ++blocked>=2){ failed.push('Your browser blocked reading these sites directly.'); break; }
+      }
+      await sleep(SCORE_PAUSE);
+    }
+  }catch(e){ failed.push('Could not read TCGplayer’s data feed ('+e.message+').'); }
+  scoring = false; btn.textContent = 'Score XY-and-newer sets';
+  const n = Object.keys(out).length;
+  if(n){
+    Object.assign(LOCAL_SCORES,out); saveScores(); applyScores();
+    $('copy-btn').classList.remove('hidden');
+    st.textContent = `Scored ${n} of ${SCORE_SETS.length} sets and saved them in this browser.${failed.length?` ${failed.length} skipped (${failed.slice(0,3).join('; ')}${failed.length>3?'…':''}).`:''} To keep them for every visitor, press Copy scores and paste the result between /*AUTO_START*/ and /*AUTO_END*/ in index.html.`;
+  } else {
+    st.textContent = 'Nothing was scored and nothing changed. '+(failed[failed.length-1]||'')+(failed.length>1?` (${failed[0]})`:'');
+  }
+}
+async function copyScores(){
+  const all = Object.assign({}, AUTO_SCORES, LOCAL_SCORES), json = JSON.stringify(all), box = $('score-json');
+  box.value = json; box.classList.remove('hidden'); box.select();
+  try{ await navigator.clipboard.writeText(json); $('score-status').textContent += ' Copied.'; }catch(e){ $('score-status').textContent += ' Select the text below and copy it.'; }
+}
+
+async function init(){
+  ['jev','ev','cpp','db'].forEach(n=>{ try{ if(localStorage.getItem('key-'+n)==='0') setKey(n,false); }catch(e){} });
+  try{ const c = JSON.parse(localStorage.getItem(SCORE_KEY)||'null'); if(c && c.scores){ LOCAL_SCORES = c.scores; $('score-status').textContent = `Using scores saved in this browser on ${c.date}.`; $('copy-btn').classList.remove('hidden'); } }catch(e){}
+  $('score-btn').addEventListener('click',runScoring); $('copy-btn').addEventListener('click',copyScores);
+  $('f-q').addEventListener('input',readControls);
+  $('filter-box').addEventListener('change',readControls);
+  document.addEventListener('click',e=>{
+    const a = e.target.closest && e.target.closest('a[href^="#/"]');
+    if(!a) return;
+    e.preventDefault();
+    navigate(a.getAttribute('href').slice(2));
+  });
+  window.addEventListener('popstate',()=>go(parseHash()));
+  window.addEventListener('hashchange',()=>go(parseHash()));
+  if(window.matchMedia && matchMedia('(max-width:860px)').matches) $('filter-box').open = false;
+  go(parseHash());
+  setDb(SNAPSHOT,'snapshot');
+  try{ setDb(await loadLive(),'live'); }catch(e){ /* keep the saved snapshot */ }
+}
+init();
+</script>
+</body>
+</html>
